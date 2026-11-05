@@ -1,0 +1,375 @@
+import flet as ft
+import flet_datatable2 as ftd
+import settings
+
+# Cargamos los combos
+ddestado = ft.Dropdown(
+    value=1,
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipoestado ORDER BY nombre'
+settings.cursor.execute(q1)
+estados = settings.cursor.fetchall()
+ddestado.options.append(ft.DropdownOption(key=0, text='Todos')),
+for estado in estados:
+    ddestado.options.append(ft.DropdownOption(key=estado[0], text=estado[1]))
+
+ddestado2 = ft.Dropdown(
+    value=1,
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipoestado ORDER BY nombre'
+settings.cursor.execute(q1)
+estados = settings.cursor.fetchall()
+for estado in estados:
+    ddestado2.options.append(ft.DropdownOption(key=estado[0], text=estado[1]))
+
+ddgrado = ft.Dropdown(
+    value=1,
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_grado ORDER BY nombre'
+settings.cursor.execute(q1)
+grados = settings.cursor.fetchall()
+for grado in grados:
+    ddgrado.options.append(ft.DropdownOption(key=grado[0], text=grado[1]))
+
+ddcasapractica = ft.Dropdown(
+    value=1,
+    options=[]
+)
+ddresponsablecasa = ft.Dropdown(
+    value=1,
+    options=[]
+)
+ddresponsablecasa.options.append(ft.DropdownOption(key=0, text='---------'))
+q1 = f'SELECT id, nombre FROM bosquetaoista_casa ORDER BY nombre'
+settings.cursor.execute(q1)
+casas = settings.cursor.fetchall()
+for casa in casas:
+    ddcasapractica.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+    ddresponsablecasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+
+ddtipodoc = ft.Dropdown(
+    value=1,
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipodoc ORDER BY nombre'
+settings.cursor.execute(q1)
+tipodocs = settings.cursor.fetchall()
+for tipodoc in tipodocs:
+    ddtipodoc.options.append(ft.DropdownOption(key=tipodoc[0], text=tipodoc[1]))
+
+
+qid = ft.TextField(label="id", width=200, visible=False)
+qorden = ft.TextField(label="", width=100)
+qnombre = ft.TextField(label="", width=300)
+qapellido = ft.TextField(label="", width=250)
+qusuario = ft.TextField(label="", width=200)
+qdireccion = ft.TextField(label="", width=300)
+qlocalidad = ft.TextField(label="", width=200)
+qcodigo_postal = ft.TextField(label="", width=100)
+qemail = ft.TextField(label="", width=300)
+qfechanacimiento = ft.TextField(label="", width=200)
+qfechaingreso = ft.TextField(label="", width=200)
+qfechaegreso = ft.TextField(label="", width=200)
+qcelular = ft.TextField(label="", width=200)
+qnrodoc = ft.TextField(label="", width=200)
+qcasa_practica_id = ft.TextField(label="", width=200)
+qgrado_id = ft.TextField(label="", width=200)
+qresponsable_casa_id = ft.TextField(label="", width=200)
+qtipodoc_id = ft.TextField(label="", width=200)
+qestado_id = ft.TextField(label="", width=200)
+qfoto = ft.TextField(label="", width=200)
+qcertificado = ft.TextField(label="", width=200)
+qclave = ft.TextField(label="", width=200)
+qverif = ft.TextField(label="", width=200)
+qis_superuser = ft.TextField(label="", width=200)
+qis_staff = ft.TextField(label="", width=200)
+
+def nueva_persona():
+    pass
+
+def grabar_persona():
+    pass
+
+def modificar_persona(e):
+    q1 = f'SELECT id, orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff FROM bosquetaoista_persona WHERE id = {e.control.cells[0].content.value}'
+    settings.cursor.execute(q1)
+    persona = settings.cursor.fetchone()
+    qid.value = persona[0]
+    qorden.value = persona[1]
+    qnombre.value = persona[2]
+    qapellido.value = persona[3]
+    qusuario.value = persona[4]
+    qdireccion.value = persona[5]
+    qlocalidad.value = persona[6]
+    qcodigo_postal.value = persona[7]
+    qemail.value = persona[8]
+    try:
+        qfechanacimiento.value = persona[9].strftime('%d-%m-%Y')
+    except:
+        None
+    try:
+        qfechaingreso.value = persona[10].strftime('%d-%m-%Y')
+    except:
+        None
+    try:
+        qfechaegreso.value = persona[11].strftime('%d-%m-%Y')
+    except:
+        None
+    qcelular.value = persona[12]
+    qnrodoc.value = persona[13]
+    qcasa_practica_id.value = persona[14]
+    ddcasapractica.value = persona[14]
+    qgrado_id.value = persona[15]
+    ddgrado.value = persona[15]
+    qresponsable_casa_id.value = persona[16]
+    ddresponsablecasa.value = persona[16] if persona[16] is not None else 0
+    qtipodoc_id.value = persona[17]
+    ddtipodoc.value = persona[17]
+    qestado_id.value = persona[18]
+    ddestado2.value = persona[18]
+    qfoto.value = persona[19]
+    if (type(qfoto.value) != str or len(qfoto.value) == 0):
+        qfoto.value = 'bosquetaoista/nophoto.jpg'
+    qcertificado.value = persona[20]
+    if (type(qcertificado.value) != str or len(qcertificado.value) == 0):
+        qcertificado.value = 'bosquetaoista/nophoto.jpg'
+    qclave.value = ''
+    qverif.value = ''
+    qis_superuser.value = persona[22]
+    settings.ddsuper.value = qis_superuser.value if type(qis_superuser.value) == int else 0
+    qis_staff.value = persona[23]
+    settings.ddstaff.value = qis_staff.value if type(qis_staff.value) == int else 0
+
+    q1 = f'SELECT A.id, A.nombre, B.comentario FROM bosquetaoista_tipoextra A, bosquetaoista_personaextra B WHERE B.persona_id = {qid.value} and B.tipoextra_id = A.id ORDER BY A.nombre'
+    settings.cursor.execute(q1)
+    extras = settings.cursor.fetchall()
+
+    q1 = f'SELECT A.id, D.nombre, C.nombre, B.fecha, CONCAT(E.apellido, ", ", E.nombre), F.nombre FROM bosquetaoista_cursante A, bosquetaoista_agenda B, bosquetaoista_evento C, bosquetaoista_tipoevento D, bosquetaoista_persona E, bosquetaoista_tipocursante F WHERE A.persona_id = {qid.value} AND B.id = A.agenda_id AND C.id = B.evento_id AND D.id = C.tipo_id AND E.id = B.orador_id AND F.id = A.tipocursante_id ORDER BY B.fecha'
+    settings.cursor.execute(q1)
+    cursos = settings.cursor.fetchall()
+
+    settings.contenido.content = ft.Column([
+        ft.Row([
+            ft.Text('DATOS', size=24),
+            btn_nueva_persona,
+            btn_cancelar,
+            btn_grabar_persona,
+        ]),
+        ft.DataTable(
+            heading_row_height = 0,
+            column_spacing=10,
+            columns=[
+                ft.DataColumn(label=""),
+                ft.DataColumn(label=""),
+                ft.DataColumn(label=""),
+                ft.DataColumn(label=""),
+            ],
+            rows=[
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Estado:')),
+                    ft.DataCell(ddestado2),
+                    ft.DataCell(ft.Text('Orden:')),
+                    ft.DataCell(qorden),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Apellido:')),
+                    ft.DataCell(qapellido),
+                    ft.DataCell(ft.Text('Nombre:')),
+                    ft.DataCell(qnombre),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Usuario:')),
+                    ft.DataCell(qusuario),
+                    ft.DataCell(ft.Text('Grado:')),
+                    ft.DataCell(ddgrado),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Casa de Práctica:')),
+                    ft.DataCell(ddcasapractica),
+                    ft.DataCell(ft.Text('Responsable Casa:')),
+                    ft.DataCell(ddresponsablecasa),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Direccion:')),
+                    ft.DataCell(qdireccion),
+                    ft.DataCell(ft.Text('Localidad:')),
+                    ft.DataCell(qlocalidad),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Código Postal:')),
+                    ft.DataCell(qcodigo_postal),
+                    ft.DataCell(ft.Text('Email:')),
+                    ft.DataCell(qemail),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Fecha Nacimiento:')),
+                    ft.DataCell(qfechanacimiento),
+                    ft.DataCell(ft.Text('Fecha Ingreso:')),
+                    ft.DataCell(qfechaingreso),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Fecha Egreso:')),
+                    ft.DataCell(qfechaegreso),
+                    ft.DataCell(ft.Text('Número de Celular:')),
+                    ft.DataCell(qcelular),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Documento Tipo:')),
+                    ft.DataCell(ddtipodoc),
+                    ft.DataCell(ft.Text('Número de Documento:')),
+                    ft.DataCell(qnrodoc),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Foto:')),
+                    ft.DataCell(ft.Image(src=qfoto.value)),
+                    ft.DataCell(ft.Text('')),
+                    ft.DataCell(ft.Text(qfoto.value)),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Certificado:')),
+                    ft.DataCell(ft.Image(src=qcertificado.value)),
+                    ft.DataCell(ft.Text('')),
+                    ft.DataCell(ft.Text(qcertificado.value)),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Clave:')),
+                    ft.DataCell(qclave),
+                    ft.DataCell(ft.Text('Verificacion:')),
+                    ft.DataCell(qverif),
+                ]),
+                ft.DataRow(cells=[
+                    ft.DataCell(ft.Text('Superuser?:')),
+                    ft.DataCell(settings.ddsuper),
+                    ft.DataCell(ft.Text('Staff?:')),
+                    ft.DataCell(settings.ddstaff),
+                ]),
+            ]
+        ),
+        ft.Divider(),
+        ft.Row([
+            ft.Text('CURSOS/ACTIV/PRACTICAS', size=24),
+            btn_nueva_cap,
+            btn_grabar_cap
+        ]),
+        ft.DataTable(
+            columns=[
+                ft.DataColumn(label="ID", visible=False),
+                ft.DataColumn(label="Tipo"),
+                ft.DataColumn(label="Comentario"),
+            ],
+            rows=[
+                ft.DataRow(
+#                        on_select_change=lambda e: modificar_extra(e),
+                    cells=[
+                        ft.DataCell(ft.Text(extra[0]), visible=False),
+                        ft.DataCell(ft.Text(extra[1])),
+                        ft.DataCell(ft.Text(extra[2]), show_edit_icon=True),
+                    ]
+                ) for extra in extras
+            ]
+        ),
+        ft.Divider(),
+        ft.Row([
+            ft.Text('EXTRAS', size=24),
+            btn_nuevo_extra,
+            btn_grabar_extra
+        ]),
+        ft.DataTable(
+            columns=[
+                ft.DataColumn(label="ID", visible=False),
+                ft.DataColumn(label="Tipo"),
+                ft.DataColumn(label="Nombre"),
+                ft.DataColumn(label="Fecha"),
+                ft.DataColumn(label="Orador"),
+                ft.DataColumn(label="Estado"),
+            ],
+            rows=[
+                ft.DataRow(
+#                        on_select_change=lambda e: modificar_extra(e),
+                    cells=[
+                        ft.DataCell(ft.Text(curso[0]), visible=False),
+                        ft.DataCell(ft.Text(curso[1])),
+                        ft.DataCell(ft.Text(curso[2])),
+                        ft.DataCell(ft.Text(curso[3].strftime('%d-%m-%Y'))),
+                        ft.DataCell(ft.Text(curso[4])),
+                        ft.DataCell(ft.Text(curso[5]), show_edit_icon=True),
+                    ]
+                ) for curso in cursos
+            ]
+        ),
+        ft.Divider(),
+    ], scroll = ft.ScrollMode.AUTO
+    ) 
+
+
+def mostrar_personas():
+    if (settings.log_is_superuser == 1):
+        q1 = f'SELECT A.id, A.orden, B.nombre, A.foto, CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
+        if (int(ddestado.value) > 0):
+            q1 += f' AND A.estado_id = {ddestado.value}'
+        if (len(qbuscar.value) > 0):
+            q1 += f' AND (A.nombre like "%{qbuscar.value}%" OR A.apellido like "%{qbuscar.value}%")'
+        q1 += f' ORDER BY orden'
+    elif (settings.log_is_staff == 1):
+        q1 = f'SELECT A.id, A.orden, B.nombre, A.foto, CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE A.id = {settings.log_id.value} AND B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
+        q1 += f' UNION'
+        q1 += f' SELECT A.id, A.orden, B.nombre, A.foto, CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE B.id = A.estado_id and C.id = A.grado_id AND D.id = A.casa_practica_id AND A.casa_practica_id in (SELECT responsable_casa_id FROM bosquetaoista_persona WHERE id = {settings.log_id.value})'
+        if (int(ddestado.value) > 0):
+            q1 += f' AND A.estado_id = {ddestado.value}'
+        q1 += f' ORDER BY orden'
+    else:
+        return
+    settings.cursor.execute(q1)
+    personas = settings.cursor.fetchall()
+    settings.contenido.content = ft.Column(
+    [
+        ft.Row([
+            qbuscar,
+            ddestado,
+            ft.Button(content="Nueva Persona", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180),
+        ]),
+        ftd.DataTable2(
+            column_spacing=5,
+            columns=[
+                ftd.DataColumn2(label="ID", visible=False),
+                ftd.DataColumn2(label="Orden"),
+                ftd.DataColumn2(label="Estado"),
+                ftd.DataColumn2(label="Foto"),
+                ftd.DataColumn2(label="Apellido y Nombre"),
+                ftd.DataColumn2(label="Grado"),
+                ftd.DataColumn2(label="Casa Práctica"),
+            ],
+            rows=[
+                ftd.DataRow2(
+					on_select_change=lambda e: modificar_persona(e),
+                    cells=[
+                        ft.DataCell(ft.Text(persona[0]), visible=False),
+                        ft.DataCell(ft.Text(persona[1])),
+						ft.DataCell(ft.Text(persona[2])),
+                        ft.DataCell(ft.Image(src=persona[3], width=100)),
+                        ft.DataCell(ft.Text(persona[4])),
+                        ft.DataCell(ft.Text(persona[5])),
+                        ft.DataCell(ft.Text(persona[6]), show_edit_icon=True),
+                    ]
+                ) for persona in personas
+            ]
+        ) 
+    ],
+    scroll=ft.ScrollMode.AUTO) if settings.log_usuario.value != '' else ft.Text(f"Debe Ingresar primero")
+
+ddestado.on_select = mostrar_personas
+ddestado2.on_select = mostrar_personas
+
+qbuscar = ft.TextField(label="Buscar", width=200, on_submit=mostrar_personas)
+btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_personas, bgcolor=ft.Colors.BLUE, width=180)
+btn_nueva_persona = ft.Button(content="Nueva Persona", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_grabar_persona = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
+
+btn_nueva_cap = ft.Button(content="Nueva Actividad", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_grabar_cap = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
+
+btn_nuevo_extra = ft.Button(content="Nuevo Extra", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_grabar_extra = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
