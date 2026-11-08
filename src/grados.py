@@ -82,17 +82,6 @@ def modificar_grado(e):
     grado = settings.cursor.fetchone()
     qid.value = grado[0]
     qgrado.value = grado[1]
-
-    q1 = f'SELECT A.id, A.orden, A.foto, CONCAT(A.apellido, ",", A.nombre), B.nombre FROM bosquetaoista_persona A INNER JOIN bosquetaoista_casa B on B.id = A.casa_practica_id WHERE A.grado_id = {qn.grado} and estado_id = {qestado.value}'
-    settings.cursor.execute(q1)
-    pers = settings.cursor.fetchall()
-    personas = []
-    for per in pers:
-        if (per[2] is None):
-            imagen = 'nofoto'
-        else:
-            imagen = per[2]
-        personas.append([per[0], per[1], imagen, per[3], per[4]])
     settings.contenido.content = ft.Column(
 		[
             ft.Divider(),
@@ -100,32 +89,6 @@ def modificar_grado(e):
                 qid, qgrado, btn_cancelar, btn_grabar,
             ]),
             ft.Divider(),
-            qestado,
-            ft.DataTable(
-                columns=[
-                    ft.DataColumn(label="ID", visible=False),
-                    ft.DataColumn(label="Orden"),
-                    ft.DataColumn(label="Apellido y Nombre"),
-                    ft.DataColumn(label="Casa de Práctica"),
-                ],
-                rows=[
-                    ft.DataRow(
-#                        on_select_change=lambda e: modificar_grado(e),
-                        cells=[
-                            ft.DataCell(ft.Text(persona[0]), visible=False),
-                            ft.DataCell(ft.Text(persona[1])),
-                            ft.DataCell(
-                                ft.Row([
-                                    ft.Image(src=persona[2], width=100),
-                                    ft.Divider(),
-                                    ft.Text(persona[3]),
-                                ])
-                            ),
-                            ft.DataCell(ft.Text(persona[4]), show_edit_icon=True),
-                        ]
-                    ) for persona in personas
-                ]
-            ) 
 		],
 		scroll = ft.ScrollMode.AUTO
 	)

@@ -1,12 +1,13 @@
 import flet as ft
+import flet_datatable2 as ftd
 
 import settings
 import login
-import personas
 import tipoextras
 import tipoeventos
 import grados
 import casas
+import personas
 
 
 from io import BytesIO
@@ -22,10 +23,12 @@ os.environ["FLET_SECRET_KEY"] = "tu_clave_secreta_segura"
 
 
 def main(page: ft.page):
+    settings.state.pagina = page
     page.title = "HUNGLIN"
     page.window.width = 1000
     page.window.height = 700
     page.padding = 20
+
 
 
     # Zona de Salir
@@ -74,4 +77,4 @@ def main(page: ft.page):
 
 
 if __name__ == "__main__":
-    ft.run(main)
+    ft.run(main, upload_dir="Images")

@@ -3,27 +3,6 @@ import flet_datatable2 as ftd
 import settings
 
 
-def handle_option(e):
-    mostrar_casas()
-
-qestado =ft.Dropdown(
-    value=1,
-    options=[
-        ft.DropdownOption(key=2, text='Todas'),
-        ft.DropdownOption(key=1, text='Activas'),
-        ft.DropdownOption(key=0, text='No Activas')
-    ],
-    on_select=handle_option
-)
-
-qestado2 =ft.Dropdown(
-    value=1,
-    options=[
-        ft.DropdownOption(key=1, text='Activa'),
-        ft.DropdownOption(key=0, text='No Activa')
-    ],
-)
-
 def mostrar_casas():
     q1 = f'SELECT id FROM bosquetaoista_tipoestado WHERE nombre = "Activo"'
     settings.cursor.execute(q1)
@@ -35,10 +14,10 @@ def mostrar_casas():
     settings.cursor.execute(q1)
     fallecido = settings.cursor.fetchone()
 
-    if (int(qestado.value) == 2):
+    if (int(settings.ddcasaestadoTodos.value) == 2):
         q1 = f'SELECT id, nombre, direccion FROM bosquetaoista_casa ORDER BY nombre'
     else:
-        q1 = f'SELECT id, nombre, direccion FROM bosquetaoista_casa WHERE activa = {qestado.value} ORDER BY nombre'
+        q1 = f'SELECT id, nombre, direccion FROM bosquetaoista_casa WHERE activa = {settings.ddcasaestadoTodos.value} ORDER BY nombre'
 
     settings.cursor.execute(q1)
     casas = []
@@ -65,17 +44,13 @@ def mostrar_casas():
         responsables = []
         for resp in respos:
             responsables.append(resp[0])
-        casas.append([casa[0], casa[1], casa[2], ' // '.join(responsables), 
-            ' / '.join(
-                    [str(activos[0]), str(noactivos[0]), str(fallecidos[0])]
-                    )])
+        casas.append([casa[0], casa[1], casa[2], ' // '.join(responsables), ' / '.join([str(activos[0]), str(noactivos[0]), str(fallecidos[0])])])
             
-
     settings.contenido.content = ft.Column(
     [
         ft.Row([
+            settings.ddcasaestadoTodos,
             ft.Button(content="Nueva Casa", on_click=nueva_casa, bgcolor=ft.Colors.BLUE, width=200),
-            qestado,
         ]),
         ftd.DataTable2(
             columns=[
@@ -112,7 +87,7 @@ def modificar_casa(e):
     qid.value = casa[0]
     qnombre.value = casa[1]
     qdireccion.value = casa[2]
-    qestado2.value = casa[3]
+    settings.ddcasaestadoTodos.value = casa[3]
 
     q1 = f'SELECT A.id, A.orden, A.foto, CONCAT(A.apellido, ",", A.nombre), B.nombre FROM bosquetaoista_persona A INNER JOIN bosquetaoista_grado B on B.id = A.grado_id WHERE A.casa_practica_id = {e.control.cells[0].content.value}'
     settings.cursor.execute(q1)
@@ -122,37 +97,9 @@ def modificar_casa(e):
             ft.Divider(),
 			qid, qnombre, qdireccion, 
 			ft.Row([
-				qestado2, btn_cancelar, btn_grabar
+				settings.ddcasaestado, btn_cancelar, btn_grabar
 			]),
             ft.Divider(),
-            ft.DataTable(
-                columns=[
-                    ft.DataColumn(label="ID", visible=False),
-                    ft.DataColumn(label="Orden"),
-                    ft.DataColumn(label="Apellido y Nombre"),
-                    ft.DataColumn(label="Grado"),
-                ],
-                rows=[
-                    ft.DataRow(
-                        on_select_change=lambda e: modificar_casa(e),
-                        cells=[
-                            ft.DataCell(ft.Text(persona[0]), visible=False),
-                            ft.DataCell(ft.Text(persona[1])),
-                            ft.DataCell(
-                                ft.Row
-                                ([
-                                    ft.Image(src=persona[2], width=100),
-                                    ft.Text(persona[3]),
-                                ])
-                            ),
-                            ft.DataCell(ft.Text(persona[4]), show_edit_icon=True),
-                        ]
-                    ) for persona in personas
-                ]
-            ) 
-
-
-
 		],
 		scroll = ft.ScrollMode.AUTO
 	)
@@ -163,7 +110,7 @@ def nueva_casa():
 	qdireccion.value = ''
 	settings.contenido.content = ft.Column(
 		[
-			qid, qnombre, qdireccion,
+			qid, qnombre, qdireccion, settings.ddcasaestadoTodos,
 			ft.Row([
 				btn_cancelar, btn_grabar
 			])
@@ -173,9 +120,9 @@ def nueva_casa():
 
 def grabar_casa():
 	if (qid.value == 0):
-		q1 = f'INSERT INTO bosquetaoista_casa (nombre, direccion, activa) VALUES ("{qnombre.value}", "{qdireccion.value}", {qestado2.value})'
+		q1 = f'INSERT INTO bosquetaoista_casa (nombre, direccion, activa) VALUES ("{qnombre.value}", "{qdireccion.value}", {settings.ddcasaestado.value})'
 	else:
-		q1 = f'UPDATE bosquetaoista_casa SET nombre = "{qnombre.value}", direccion = "{qdireccion.value}", activa = {qestado2.value} WHERE id = {qid.value}'
+		q1 = f'UPDATE bosquetaoista_casa SET nombre = "{qnombre.value}", direccion = "{qdireccion.value}", activa = {settings.ddcasaestado.value} WHERE id = {qid.value}'
 	settings.cursor.execute(q1)
 	settings.mydb.commit()
 	mostrar_casas()
@@ -183,3 +130,4 @@ def grabar_casa():
 btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_casas, bgcolor=ft.Colors.BLUE, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_casa, bgcolor=ft.Colors.BLUE, width=200)
 
+settings.ddcasaestadoTodos.on_select = mostrar_casas

@@ -1,6 +1,9 @@
+import os
+from dataclasses import dataclass, field
 import flet as ft
 import mysql.connector
 
+os.environ["FLET_SECRET_KEY"] = "flet-hunglin"
 
 # database
 mydb = mysql.connector.connect(
@@ -9,7 +12,17 @@ mydb = mysql.connector.connect(
     password = 'Mer2#lin', #'mstocksuv029301mstocks',
     database = 'hunglin'
 )
-cursor = mydb.cursor()
+cursor = mydb.cursor(buffered=True)
+
+
+@dataclass
+class State:
+    file_picker: ft.FilePicker | None = None
+    picked_files: list[ft.FilePickerFile] = field(default_factory=list)
+    pagina: ft.page = None
+
+state = State()
+
 
 
 # login
@@ -26,7 +39,10 @@ contenido = ft.Container(
     border_radius=10,
 )
 
-ddsuper = ft.Dropdown(
+
+# Definiciones de DropDown
+ddSuper = ft.Dropdown(
+    label='Superuser',
     value=0,
     options=[
         ft.DropdownOption(key=1, text='Si'),
@@ -34,10 +50,129 @@ ddsuper = ft.Dropdown(
     ]
 )
 
-ddstaff = ft.Dropdown(
+ddStaff = ft.Dropdown(
+    label='Staff',
     value=0,
     options=[
         ft.DropdownOption(key=1, text='Si'),
         ft.DropdownOption(key=0, text='No'),
     ]
 )
+
+ddestado = ft.Dropdown(
+    value=1,
+    options=[],
+)
+ddestadoTodos = ft.Dropdown(
+    label="Estados",
+    value=1,
+    options=[ft.DropdownOption(key=0, text='Todos')],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipoestado ORDER BY nombre'
+cursor.execute(q1)
+estados = cursor.fetchall()
+for estado in estados:
+    ddestado.options.append(ft.DropdownOption(key=estado[0], text=estado[1]))
+    ddestadoTodos.options.append(ft.DropdownOption(key=estado[0], text=estado[1]))
+
+ddcasaestado = ft.Dropdown(
+    value=1,
+    options=[
+        ft.DropdownOption(key=1, text='Activas'),
+        ft.DropdownOption(key=0, text='No Activas'),
+    ]
+)
+ddcasaestadoTodos = ft.Dropdown(
+    label="Estados",
+    value=1,
+    options=[
+        ft.DropdownOption(key=2, text='Todas'),
+        ft.DropdownOption(key=1, text='Activas'),
+        ft.DropdownOption(key=0, text='No Activas'),
+    ],
+)
+
+
+ddgrado = ft.Dropdown(
+    value=1,
+    options=[],
+)
+ddgradoTodos = ft.Dropdown(
+    label="Grados",
+    value=0,
+    options=[ft.DropdownOption(key=0, text='Todos')],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_grado ORDER BY nombre'
+cursor.execute(q1)
+grados = cursor.fetchall()
+for grado in grados:
+    ddgrado.options.append(ft.DropdownOption(key=grado[0], text=grado[1]))
+    ddgradoTodos.options.append(ft.DropdownOption(key=grado[0], text=grado[1]))
+
+ddcasa = ft.Dropdown(
+    value=1,
+    options=[]
+)
+ddcasaTodos = ft.Dropdown(
+    label="Casas",
+    value=0,
+    options=[ft.DropdownOption(key=0, text='Todas')]
+)
+ddcasapractica = ft.Dropdown(
+    value=1,
+    options=[]
+)
+ddcasapracticaTodos = ft.Dropdown(
+    label="Casas",
+    value=0,
+    options=[ft.DropdownOption(key=0, text='Todas')]
+)
+ddresponsablecasa = ft.Dropdown(
+    value=1,
+    options=[ft.DropdownOption(key=0, text='---------')]
+)
+ddresponsablecasaTodos = ft.Dropdown(
+    label="Casas",
+    value=0,
+    options=[ft.DropdownOption(key=0, text='Todas')]
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_casa ORDER BY nombre'
+cursor.execute(q1)
+casas = cursor.fetchall()
+for casa in casas:
+    ddcasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+    ddcasaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+    ddcasapractica.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+    ddcasapracticaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+    ddresponsablecasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+    ddresponsablecasaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+
+ddtipodoc = ft.Dropdown(
+    value=1,
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipodoc ORDER BY nombre'
+cursor.execute(q1)
+tipodocs = cursor.fetchall()
+for tipodoc in tipodocs:
+    ddtipodoc.options.append(ft.DropdownOption(key=tipodoc[0], text=tipodoc[1]))
+
+ddtipocursante = ft.Dropdown(
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipocursante ORDER BY nombre'
+cursor.execute(q1)
+tipocursantes = cursor.fetchall()
+for tipocursante in tipocursantes:
+    ddtipocursante.options.append(ft.DropdownOption(key=tipocursante[0], text=tipocursante[1]))
+ddtipocursante.value = ddtipocursante.options[0].key
+
+ddtipoextra = ft.Dropdown(
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipoextra ORDER BY nombre'
+cursor.execute(q1)
+tipoextras = cursor.fetchall()
+for tipoextra in tipoextras:
+    ddtipoextra.options.append(ft.DropdownOption(key=tipoextra[0], text=tipoextra[1]))
+ddtipoextra.value = ddtipoextra.options[0].key

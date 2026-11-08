@@ -33,12 +33,13 @@ def fnc_ingresar(e: ft.ControlEvent) -> None:
             settings.cursor.execute(q1)
             frase = settings.cursor.fetchone()
             settings.contenido.content = ft.Column([
+                ft.Divider(),
                 ft.Image(src='bosquetaoista/EscuelaTaoistaHungLin.jpg'),
                 ft.Divider(),
                 ft.Text(frase[0], size=18, text_align=ft.TextAlign.CENTER),
                 ft.Text(frase[1], size=14, text_align=ft.TextAlign.CENTER),
                 ft.Divider(),
-                ft.Image(src='bosquetaoista/EscuelaTaoistaHungLin.jpg'),
+#                ft.Image(src='bosquetaoista/EscuelaTaoistaHungLin.jpg'),
             ])
         else:
             settings.log_usuario.value = None
