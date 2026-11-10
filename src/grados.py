@@ -4,11 +4,6 @@ import base64
 
 import settings
 
-class State:
-    grado: int = 0
-
-qn = State()
-
 def mostrar_grados():
     q1 = f'SELECT id FROM bosquetaoista_tipoestado WHERE nombre = "Activo"'
     settings.cursor.execute(q1)
@@ -44,7 +39,7 @@ def mostrar_grados():
 
     settings.contenido.content = ft.Column(
     [
-        ft.Button(content="Nuevo Grado", on_click=nuevo_grado, bgcolor=ft.Colors.BLUE, width=200),
+        ft.Button(content="Nuevo Grado", on_click=neomod_grado, bgcolor=ft.Colors.BLUE, width=200),
         ft.DataTable(
             columns=[
                 ft.DataColumn(label="ID", visible=False),
@@ -55,7 +50,7 @@ def mostrar_grados():
             ],
             rows=[
                 ft.DataRow(
-					on_select_change=lambda e: modificar_grado(e),
+					on_select_change=lambda e: neomod_grado(e),
                     cells=[
                         ft.DataCell(ft.Text(grado[0]), visible=False),
                         ft.DataCell(ft.Text(grado[1])),
@@ -72,40 +67,33 @@ def mostrar_grados():
 qid = ft.TextField(label="id", width=200, visible=False)
 qgrado = ft.TextField(label="Grado", width=200)
 
-def modificar_grado(e):
+
+def neomod_grado(e):
     try:
-        qn.grado = e.control.cells[0].content.value
+        qid.value = e.control.cells[0].content.value
+        q1 = f'SELECT id, nombre FROM bosquetaoista_grado WHERE id = {qid.value}'
+        settings.cursor.execute(q1)
+        grado = settings.cursor.fetchone()
+        qgrado.value = grado[1]
     except:
-        pass
-    q1 = f'SELECT id, nombre FROM bosquetaoista_grado WHERE id = {qn.grado}'
-    settings.cursor.execute(q1)
-    grado = settings.cursor.fetchone()
-    qid.value = grado[0]
-    qgrado.value = grado[1]
+        qid.value = 0
+        qgrado.value = ''
     settings.contenido.content = ft.Column(
-		[
+        [
             ft.Divider(),
             ft.Row([
-                qid, qgrado, btn_cancelar, btn_grabar,
+                qid, qgrado, btn_cancelar, btn_borrar, btn_grabar,
             ]),
             ft.Divider(),
-		],
-		scroll = ft.ScrollMode.AUTO
-	)
+        ],
+        scroll = ft.ScrollMode.AUTO
+    )
 
-
-def nuevo_grado():
-	qid.value = 0
-	qgrado.value = ''
-	settings.contenido.content = ft.Column(
-		[
-			qid, qgrado, 
-			ft.Row([
-				btn_cancelar, btn_grabar
-			])
-		], 
-		scroll = ft.ScrollMode.AUTO
-	)
+def borrar_grado(e):
+    q1 = f'DELETE FROM bosquetaoista_grado WHERE id = {qid.value}'
+    settings.cursor.execute(q1)
+    settings.mydb.commit()
+    mostrar_grados()
 
 def grabar_grado():
 	if (qid.value == 0):
@@ -117,15 +105,5 @@ def grabar_grado():
 	mostrar_grados()
 
 btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_grados, bgcolor=ft.Colors.BLUE, width=200)
+btn_borrar = ft.Button(content="Borrar", on_click=borrar_grado, bgcolor=ft.Colors.RED, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_grado, bgcolor=ft.Colors.BLUE, width=200)
-
-qestado = ft.Dropdown(
-    value=1,
-    options=[
-        ft.DropdownOption(key=0, text='Todos'),
-        ft.DropdownOption(key=1, text='Activos'),
-        ft.DropdownOption(key=3, text='Fallecidos'),
-        ft.DropdownOption(key=2, text='No Activos')
-    ],
-    on_select=modificar_grado
-)

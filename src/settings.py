@@ -1,5 +1,6 @@
 import os
 from dataclasses import dataclass, field
+import datetime
 import flet as ft
 import mysql.connector
 
@@ -23,6 +24,18 @@ class State:
 
 state = State()
 
+
+def convert_fecha(fecha):
+	if (fecha):
+		f = fecha.split('/')
+		if (len(f) == 3):
+			return(datetime.datetime(int(f[2]), int(f[1]), int(f[0])))
+		elif (len(f) == 2):
+			return(datetime.datetime(int(f[1]), int(f[0]), 1))
+		else:
+			return(datetime.datetime(int(f[0]), 1, 1))
+	else:
+		return('')
 
 
 # login
@@ -176,3 +189,15 @@ tipoextras = cursor.fetchall()
 for tipoextra in tipoextras:
     ddtipoextra.options.append(ft.DropdownOption(key=tipoextra[0], text=tipoextra[1]))
 ddtipoextra.value = ddtipoextra.options[0].key
+
+ddtipoevento = ft.Dropdown(
+    value=0,
+    options=[]
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipoevento ORDER BY nombre'
+cursor.execute(q1)
+tipoeventos = cursor.fetchall()
+for tipoevento in tipoeventos:
+    ddtipoevento.options.append(ft.DropdownOption(key=tipoevento[0], text=tipoevento[1]))
+ddtipoevento.value = ddtipoevento.options[0].key
+

@@ -8,6 +8,7 @@ import tipoeventos
 import grados
 import casas
 import personas
+import eventos
 
 
 from io import BytesIO
@@ -49,7 +50,7 @@ def main(page: ft.page):
             ft.Button("Ingresar", width=150, on_click=login.mostrar_ingresar), 
             ft.Button("Personas", width=150, on_click=personas.mostrar_personas),
             ft.Button("Agenda", width=150, on_click=mostrar_salir),
-            ft.Button("Eventos", width=150, on_click=login.mostrar_ingresar), 
+            ft.Button("Eventos", width=150, on_click=eventos.mostrar_eventos), 
             ft.Button("Casas", width=150, on_click=casas.mostrar_casas),
             ft.Button("Grados", width=150, on_click=grados.mostrar_grados),
             ft.Button("Tipo Eventos", width=150, on_click=tipoeventos.mostrar_tipoeventos), 

@@ -9,7 +9,7 @@ def mostrar_tipoextras():
 	tipoextras = settings.cursor.fetchall()
 	settings.contenido.content = ft.Column(
 	[
-		ft.Button(content="Nuevo Tipo Extra", on_click=nuevo_tipoextra, bgcolor=ft.Colors.BLUE, width=200),
+		ft.Button(content="Nuevo Tipo Extra", on_click=neomod_tipoextra, bgcolor=ft.Colors.BLUE, width=200),
 		ft.DataTable(
 			columns=[
 				ft.DataColumn(label="ID", visible=False),
@@ -18,7 +18,7 @@ def mostrar_tipoextras():
 			],
 			rows=[
 				ft.DataRow(
-					on_select_change=lambda e: modificar_tipoextras(e),
+					on_select_change=lambda e: neomod_tipoextra(e),
 					cells=[
 						ft.DataCell(ft.Text(tipoextra[0]), visible=False),
 						ft.DataCell(
@@ -40,38 +40,36 @@ qid = ft.TextField(label="id", width=200, visible=False)
 qnombre = ft.TextField(label="Nombre", width=200)
 qdescripcion = ft.TextField(label="Descripción", width=800)
 
-def modificar_tipoextras(e):
-	q1 = f'SELECT * FROM bosquetaoista_tipoextra WHERE id = {e.control.cells[0].content.value}'
-	settings.cursor.execute(q1)
-	tipoextra = settings.cursor.fetchone()
-	qid.value = tipoextra[0]
-	qnombre.value = tipoextra[1]
-	qdescripcion.value = tipoextra[2]
+def neomod_tipoextra(e):
+	try:
+		qid.value = e.control.cells[0].content.value
+		q1 = f'SELECT * FROM bosquetaoista_tipoextra WHERE id = {e.control.cells[0].content.value}'
+		settings.cursor.execute(q1)
+		tipoextra = settings.cursor.fetchone()
+		qnombre.value = tipoextra[1]
+		qdescripcion.value = tipoextra[2]
+	except:
+		qid.value = 0
+		qnombre.value = ''
+		qdescripcion.value = ''
 	settings.contenido.content = ft.Column(
 		[
 			qid, qnombre, qdescripcion, 
 			ft.Row([
-				btn_cancelar, btn_grabar
+				btn_cancelar, btn_borrar, btn_grabar
 			])
 		], 
 		scroll = ft.ScrollMode.AUTO
 	)
 
-def nuevo_tipoextra():
-	qid.value = 0
-	qnombre.value = ''
-	qdescripcion.value = ''
-	settings.contenido.content = ft.Column(
-		[
-			qid, qnombre, qdescripcion, 
-			ft.Row([
-				btn_cancelar, btn_grabar
-			])
-		], 
-		scroll = ft.ScrollMode.AUTO
-	)
+def borrar_tipoextra(e):
+    q1 = f'DELETE FROM bosquetaoista_tipoextra WHERE id = {qid.value}'
+    print(q1)
+    settings.cursor.execute(q1)
+    settings.mydb.commit()
+    mostrar_tipoextras()
 
-def grabar_tipoextras():
+def grabar_tipoextra():
 	if (qid.value == 0):
 		q1 = f'INSERT INTO bosquetaoista_tipoextra (nombre, descripcion) VALUES ("{qnombre.value}", "{qdescripcion.value}")'
 	else:
@@ -81,6 +79,5 @@ def grabar_tipoextras():
 	mostrar_tipoextras()
 
 btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_tipoextras, bgcolor=ft.Colors.BLUE, width=200)
-btn_grabar = ft.Button(content="Grabar", on_click=grabar_tipoextras, bgcolor=ft.Colors.BLUE, width=200)
-
-
+btn_borrar = ft.Button(content="Borrar", on_click=borrar_tipoextra, bgcolor=ft.Colors.RED, width=200)
+btn_grabar = ft.Button(content="Grabar", on_click=grabar_tipoextra, bgcolor=ft.Colors.BLUE, width=200)

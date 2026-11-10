@@ -50,7 +50,7 @@ def mostrar_casas():
     [
         ft.Row([
             settings.ddcasaestadoTodos,
-            ft.Button(content="Nueva Casa", on_click=nueva_casa, bgcolor=ft.Colors.BLUE, width=200),
+            ft.Button(content="Nueva Casa", on_click=neomod_casa, bgcolor=ft.Colors.BLUE, width=200),
         ]),
         ftd.DataTable2(
             columns=[
@@ -62,7 +62,7 @@ def mostrar_casas():
             ],
             rows=[
                 ftd.DataRow2(
-					on_select_change=lambda e: modificar_casa(e),
+					on_select_change=lambda e: neomod_casa(e),
                     cells=[
                         ft.DataCell(ft.Text(casa[0]), visible=False),
                         ft.DataCell(ft.Text(casa[1])),
@@ -80,41 +80,36 @@ qid = ft.TextField(label="id", width=200, visible=False)
 qnombre = ft.TextField(label="Nombre", width=300)
 qdireccion = ft.TextField(label="Nombre", width=500)
 
-def modificar_casa(e):
-    q1 = f'SELECT id, nombre, direccion, activa FROM bosquetaoista_casa WHERE id = {e.control.cells[0].content.value}'
+def borrar_casa(e):
+    q1 = f'DELETE FROM bosquetaoista_casa WHERE id = {qid.value}'
     settings.cursor.execute(q1)
-    casa = settings.cursor.fetchone()
-    qid.value = casa[0]
-    qnombre.value = casa[1]
-    qdireccion.value = casa[2]
-    settings.ddcasaestadoTodos.value = casa[3]
+    settings.mydb.commit()
+    mostrar_casas()
 
-    q1 = f'SELECT A.id, A.orden, A.foto, CONCAT(A.apellido, ",", A.nombre), B.nombre FROM bosquetaoista_persona A INNER JOIN bosquetaoista_grado B on B.id = A.grado_id WHERE A.casa_practica_id = {e.control.cells[0].content.value}'
-    settings.cursor.execute(q1)
-    personas = settings.cursor.fetchall()
+
+def neomod_casa(e):
+    try:
+        qid.value = e.control.cells[0].content.value
+        q1 = f'SELECT id, nombre, direccion, activa FROM bosquetaoista_casa WHERE id = {e.control.cells[0].content.value}'
+        settings.cursor.execute(q1)
+        casa = settings.cursor.fetchone()
+        qnombre.value = casa[1]
+        qdireccion.value = casa[2]
+        settings.ddcasaestadoTodos.value = casa[3]
+    except:
+        qid.value = 0
+        qnombre.value = ''
+        qdireccion.value = ''
+
     settings.contenido.content = ft.Column(
 		[
             ft.Divider(),
 			qid, qnombre, qdireccion, 
 			ft.Row([
-				settings.ddcasaestado, btn_cancelar, btn_grabar
+				settings.ddcasaestado, btn_cancelar, btn_borrar, btn_grabar
 			]),
             ft.Divider(),
 		],
-		scroll = ft.ScrollMode.AUTO
-	)
-
-def nueva_casa():
-	qid.value = 0
-	qnombre.value = ''
-	qdireccion.value = ''
-	settings.contenido.content = ft.Column(
-		[
-			qid, qnombre, qdireccion, settings.ddcasaestadoTodos,
-			ft.Row([
-				btn_cancelar, btn_grabar
-			])
-		], 
 		scroll = ft.ScrollMode.AUTO
 	)
 
@@ -128,6 +123,7 @@ def grabar_casa():
 	mostrar_casas()
 
 btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_casas, bgcolor=ft.Colors.BLUE, width=200)
+btn_borrar = ft.Button(content="Borrar", on_click=borrar_casa, bgcolor=ft.Colors.RED, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_casa, bgcolor=ft.Colors.BLUE, width=200)
 
 settings.ddcasaestadoTodos.on_select = mostrar_casas

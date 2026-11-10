@@ -6,6 +6,7 @@ qid = ft.TextField(label="id", width=200, visible=False)
 qorden = ft.TextField(label="", width=100)
 qnombre = ft.TextField(label="", width=300)
 qapellido = ft.TextField(label="", width=250)
+
 qusuario = ft.TextField(label="", width=200)
 qdireccion = ft.TextField(label="", width=300)
 qlocalidad = ft.TextField(label="", width=200)
@@ -63,39 +64,40 @@ qextra_nombre_ro = ft.TextField(label="", width=200, read_only=True)
 qextra_nombre = ft.TextField(label="", width=200)
 qextra_comentario = ft.TextField(label="", width=600, max_lines=5)
 
-def modificar_extra(e):
-    q1 = f'SELECT A.id, B.nombre, A.comentario FROM bosquetaoista_personaextra A, bosquetaoista_tipoextra B WHERE A.id = {e.control.cells[0].content.value} and A.persona_id = {qid.value} AND B.id = A.tipoextra_id'
-    settings.cursor.execute(q1)
-    extra = settings.cursor.fetchone()
-    qextra_id.value = extra[0]
-    qextra_nombre_ro.value = extra[1]
-    qextra_comentario.value = extra[2]
+def neomod_extra(e):
+    try:
+        q1 = f'SELECT id, comentario, persona_id, tipoextra_id FROM bosquetaoista_personaextra WHERE id = {e.control.cells[0].content.value}'
+        settings.cursor.execute(q1)
+        extra = settings.cursor.fetchone()
+        qextra_id.value = extra[0]
+        qextra_comentario.value = extra[1]
+        qpersona_id = extra[2]
+        qtipoextra_id = extra[3]
+        settings.ddtipoextra.value = extra[3]
+    except:
+        qextra_id.value = 0
+        qextra_comentario.value = None
     settings.contenido.content = ft.Column(
         [
-            qextra_id, qextra_nombre_ro, qextra_comentario, 
-            ft.Row([btn_cancelar_extra, btn_grabar_extra]),
+            qextra_id, settings.ddtipoextra, qextra_comentario, 
+            ft.Row([btn_cancelar_extra, btn_borrar_extra, btn_grabar_extra]),
         ]
     )
 
-def nuevo_extra(e):
-    qextra_id.value = 0
-    qextra_nombre.value = None
-    qextra_comentario.value = None
-    settings.contenido.content = ft.Column(
-        [
-            qextra_id, settings.ddtipoextra, qextra_comentario,
-            ft.Row([btn_cancelar, btn_grabar_extra])
-        ]
-    )
+def borrar_extra(e):
+    q1 = f'DELETE FROM bosquetaoista_personaextra WHERE id = {qextra_id.value}'
+    settings.cursor.execute(q1)
+    settings.mydb.commit()
+    neomod_persona()
 
 def grabar_extra():
-    if (qextra_id.value == 0):
+    if (int(qextra_id.value) == 0):
         q1 = f'INSERT INTO bosquetaoista_personaextra (comentario, persona_id, tipoextra_id) VALUES ("{qextra_comentario.value}", {qid.value}, {settings.ddtipoextra.value})'
     else:
         q1 = f'UPDATE bosquetaoista_personaextra SET comentario = "{qextra_comentario.value}" WHERE id = {qextra_id.value}'
     settings.cursor.execute(q1)
     settings.mydb.commit()
-    mod_persona()
+    neomod_persona()
 
 def modificar_cap(e):
     q1 = f'SELECT tipocursante_id FROM bosquetaoista_cursante WHERE id = {e.control.cells[0].content.value}'
@@ -111,73 +113,111 @@ def modificar_cap(e):
     q1  = f'UPDATE bosquetaoista_cursante SET tipocursante_id = {nn} where id = {e.control.cells[0].content.value}'
     settings.cursor.execute(q1)
     settings.mydb.commit()
-    mod_persona()
-
-def nueva_persona():
-    pass
+    neomod_persona()
 
 def grabar_persona():
+    if (qid.value == 0):
+        q1 = f'SELECT MAX(orden) FROM bosquetaoista_persona'
+        settings.cursor.execute(q1)
+        nuevoorden = int(settings.cursor.fetchone()[0]) + 1
+        qfechaingreso.value = settings.convert_fecha(qfechaingreso.value)
+        qfechaegreso.value = settings.convert_fecha(qfechaegreso.value)
+        print('a ', qfechanacimiento.value, ', b ', settings.convert_fecha(qfechanacimiento.value))
+        qfechanacimiento.value = settings.convert_fecha(qfechanacimiento.value)
+        q1 = f'INSERT INTO bosquetaoista_persona (orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff) VALUES ({nuevoorden}, "{qnombre.value}", "{qapellido.value}", "{qusuario.value}", "{qdireccion.value}", "{qlocalidad.value}", "{qcodigo_postal.value}", "{qemail.value}", {qfechanacimiento.value}, {qfechaingreso.value}, {qfechaegreso.value}, "{qcelular.value}", {qnrodoc.value}, {settings.ddcasapractica.value}, {settings.ddgrado.value}, {settings.ddresponsablecasa.value}, {settings.ddtipodoc.value}, {settings.ddestado.value}, "{qfoto.value}", "{qcertificado.value}", "{qclave.value}", {settings.ddSuper.value}, {settings.ddStaff.value})'
+        print(q1)
     pass
 
-def modificar_persona(e):
-    qid.value = e.control.cells[0].content.value
-    mod_persona()
-
-def mod_persona():
-    q1 = f'SELECT id, orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff FROM bosquetaoista_persona WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    persona = settings.cursor.fetchone()
-    qid.value = persona[0]
-    qorden.value = persona[1]
-    qnombre.value = persona[2]
-    qapellido.value = persona[3]
-    qusuario.value = persona[4]
-    qdireccion.value = persona[5]
-    qlocalidad.value = persona[6]
-    qcodigo_postal.value = persona[7]
-    qemail.value = persona[8]
+def neomod_persona(e):
     try:
-        qfechanacimiento.value = persona[9].strftime('%d/%m/%Y')
+        q1 = f'SELECT id, orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff FROM bosquetaoista_persona WHERE id = {e.control.cells[0].content.value}'
+        settings.cursor.execute(q1)
+        persona = settings.cursor.fetchone()
+        qid.value = persona[0]
+        qorden.value = persona[1]
+        qnombre.value = persona[2]
+        qapellido.value = persona[3]
+        qusuario.value = persona[4]
+        qdireccion.value = persona[5]
+        qlocalidad.value = persona[6]
+        qcodigo_postal.value = persona[7]
+        qemail.value = persona[8]
+        try:
+            qfechanacimiento.value = persona[9].strftime('%d/%m/%Y')
+        except:
+            qfechanacimiento.value = ''
+        try:
+            qfechaingreso.value = persona[10].strftime('%d/%m/%Y')
+        except:
+            qfechaingreso.value = ''
+        try:
+            qfechaegreso.value = persona[11].strftime('%d/%m/%Y')
+        except:
+            qfechaegreso.value = ''
+        qcelular.value = persona[12]
+        qnrodoc.value = persona[13] if persona[13] is not None else 0
+        qcasa_practica_id.value = persona[14]
+        settings.ddcasapractica.value = persona[14]
+        qgrado_id.value = persona[15]
+        settings.ddgrado.value = persona[15]
+        qresponsable_casa_id.value = persona[16]
+        settings.ddresponsablecasa.value = persona[16] if persona[16] is not None else 0
+        qtipodoc_id.value = persona[17]
+        settings.ddtipodoc.value = persona[17]
+        qestado_id.value = persona[18]
+        settings.ddestado.value = persona[18]
+        qfoto.value = persona[19]
+        if (type(qfoto.value) != str or len(qfoto.value) == 0):
+            qfoto.value = 'bosquetaoista/nophoto.jpg'
+        qcertificado.value = persona[20]
+        if (type(qcertificado.value) != str or len(qcertificado.value) == 0):
+            qcertificado.value = 'bosquetaoista/nocert.jpg'
+        qclave.value = ''
+        qverif.value = ''
+        qis_superuser.value = persona[22]
+        settings.ddSuper.value = qis_superuser.value if type(qis_superuser.value) == int else 0
+        qis_staff.value = persona[23]
+        settings.ddStaff.value = qis_staff.value if type(qis_staff.value) == int else 0
     except:
-        None
-    try:
-        qfechaingreso.value = persona[10].strftime('%d/%m/%Y')
-    except:
-        None
-    try:
-        qfechaegreso.value = persona[11].strftime('%d/%m/%Y')
-    except:
-        None
-    qcelular.value = persona[12]
-    qnrodoc.value = persona[13]
-    qcasa_practica_id.value = persona[14]
-    settings.ddcasapractica.value = persona[14]
-    qgrado_id.value = persona[15]
-    settings.ddgrado.value = persona[15]
-    qresponsable_casa_id.value = persona[16]
-    settings.ddresponsablecasa.value = persona[16] if persona[16] is not None else 0
-    qtipodoc_id.value = persona[17]
-    settings.ddtipodoc.value = persona[17]
-    qestado_id.value = persona[18]
-    settings.ddestado.value = persona[18]
-    qfoto.value = persona[19]
-    if (type(qfoto.value) != str or len(qfoto.value) == 0):
-        qfoto.value = 'bosquetaoista/nophoto.jpg'
-    qcertificado.value = persona[20]
-    if (type(qcertificado.value) != str or len(qcertificado.value) == 0):
-        qcertificado.value = 'bosquetaoista/nocert.jpg'
-    qclave.value = ''
-    qverif.value = ''
-    qis_superuser.value = persona[22]
-    settings.ddSuper.value = qis_superuser.value if type(qis_superuser.value) == int else 0
-    qis_staff.value = persona[23]
-    settings.ddStaff.value = qis_staff.value if type(qis_staff.value) == int else 0
+        qid.value = 0
+        qorden.value = 0
+        qnombre.value = ''
+        qapellido.value = ''
+        qusuario.value = ''
+        qdireccion.value = ''
+        qlocalidad.value = ''
+        qcodigo_postal.value = ''
+        qemail.value = ''
+        qfechanacimiento.value = ''
+        qfechaingreso.value = ''
+        qfechaegreso.value = ''
+        qcelular.value = ''
+        qnrodoc.value = 0
+        qcasa_practica_id.value = 0
+        settings.ddcasapractica.value = 0
+        qgrado_id.value = 0
+        settings.ddgrado.value = 0
+        qresponsable_casa_id.value = 0
+        settings.ddresponsablecasa.value = 0
+        qtipodoc_id.value = 0
+        settings.ddtipodoc.value = settings.ddtipodoc.options[0].key
+        qestado_id.value = 0
+        settings.ddestado.value = settings.ddestado.options[0].key
+        qfoto.value = qfoto.value = 'bosquetaoista/nophoto.jpg'
+        qcertificado.value = qfoto.value = 'bosquetaoista/nocert.jpg'
+        qclave.value = ''
+        qverif.value = ''
+        qis_superuser.value = ''
+        settings.ddSuper.value = 0
+        qis_staff.value = ''
+        settings.ddStaff.value = 0
 
     q1 = f'SELECT A.id, D.nombre, C.nombre, B.fecha, CONCAT(E.apellido, ", ", E.nombre), F.nombre FROM bosquetaoista_cursante A, bosquetaoista_agenda B, bosquetaoista_evento C, bosquetaoista_tipoevento D, bosquetaoista_persona E, bosquetaoista_tipocursante F WHERE A.persona_id = {qid.value} AND B.id = A.agenda_id AND C.id = B.evento_id AND D.id = C.tipo_id AND E.id = B.orador_id AND F.id = A.tipocursante_id ORDER BY B.fecha'
     settings.cursor.execute(q1)
     caps = settings.cursor.fetchall()
 
-    q1 = f'SELECT B.id, A.nombre, B.comentario FROM bosquetaoista_tipoextra A, bosquetaoista_personaextra B WHERE B.persona_id = {qid.value} and B.tipoextra_id = A.id ORDER BY A.nombre'
+    q1 = f'SELECT A.id, B.nombre, A.comentario FROM bosquetaoista_personaextra A, bosquetaoista_tipoextra B WHERE A.persona_id = {qid.value} and B.id = A.tipoextra_id ORDER BY B.nombre'
+
     settings.cursor.execute(q1)
     extras = settings.cursor.fetchall()
 
@@ -298,7 +338,7 @@ def mod_persona():
             ],
             rows=[
                 ft.DataRow(
-                    on_select_change=lambda e: modificar_extra(e),
+                    on_select_change=lambda e: neomod_extra(e),
                     cells=[
                         ft.DataCell(ft.Text(extra[0]), visible=False),
                         ft.DataCell(ft.Text(extra[1])),
@@ -370,7 +410,7 @@ def mostrar_personas():
     settings.contenido.content = ft.Column(
     [
         ft.Row([
-            ft.Button(content="Nueva Persona", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180),
+            ft.Button(content="Nueva Persona", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180),
         ]),
         ft.Row([
             qbuscar,
@@ -391,7 +431,7 @@ def mostrar_personas():
             ],
             rows=[
                 ftd.DataRow2(
-					on_select_change=lambda e: modificar_persona(e),
+					on_select_change=lambda e: neomod_persona(e),
                     cells=[
                         ft.DataCell(ft.Text(persona[0]), visible=False),
                         ft.DataCell(ft.Text(persona[1])),
@@ -413,13 +453,14 @@ settings.ddcasaTodos.on_select = mostrar_personas
 
 qbuscar = ft.TextField(label="Buscar", width=200, on_submit=mostrar_personas)
 btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_personas, bgcolor=ft.Colors.BLUE, width=180)
-btn_nueva_persona = ft.Button(content="Nueva Persona", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_nueva_persona = ft.Button(content="Nueva Persona", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
 btn_grabar_persona = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
 
-btn_nueva_cap = ft.Button(content="Nueva Actividad", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_nueva_cap = ft.Button(content="Nueva Actividad", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
 btn_grabar_cap = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
 
-btn_nuevo_extra = ft.Button(content="Nuevo Extra", on_click=nuevo_extra, bgcolor=ft.Colors.BLUE, width=180)
+btn_nuevo_extra = ft.Button(content="Nuevo Extra", on_click=neomod_extra, bgcolor=ft.Colors.BLUE, width=180)
 btn_grabar_extra = ft.Button(content="Grabar", on_click=grabar_extra, bgcolor=ft.Colors.BLUE, width=180)
-btn_cancelar_extra = ft.Button(content="Cancelar", on_click=mod_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_cancelar_extra = ft.Button(content="Cancelar", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_borrar_extra = ft.Button(content="Borrar", on_click=borrar_extra, bgcolor=ft.Colors.RED, width=180)
 

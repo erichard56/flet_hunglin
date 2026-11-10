@@ -9,7 +9,7 @@ def mostrar_tipoeventos():
 	tipoeventos = settings.cursor.fetchall()
 	settings.contenido.content = ft.Column(
 	[
-		ft.Button(content="Nuevo Tipo Evento", on_click=nuevo_tipoevento, bgcolor=ft.Colors.BLUE, width=200),
+		ft.Button(content="Nuevo Tipo Evento", on_click=neomod_tipoevento, bgcolor=ft.Colors.BLUE, width=200),
 		ft.DataTable(
 			columns=[
 				ft.DataColumn(label="ID", visible=False),
@@ -18,7 +18,7 @@ def mostrar_tipoeventos():
 			],
 			rows=[
 				ft.DataRow(
-					on_select_change=lambda e: modificar_tipoevento(e),
+					on_select_change=lambda e: neomod_tipoevento(e),
 					cells=[
 						ft.DataCell(ft.Text(tipoevento[0]), visible=False),
 						ft.DataCell(
@@ -40,36 +40,33 @@ qid = ft.TextField(label="id", width=200, visible=False)
 qnombre = ft.TextField(label="Nombre", width=200)
 qdescripcion = ft.TextField(label="Descripción", width=800)
 
-def modificar_tipoevento(e):
-	q1 = f'SELECT id, nombre, descripcion FROM bosquetaoista_tipoevento WHERE id = {e.control.cells[0].content.value}'
-	settings.cursor.execute(q1)
-	tipoevento = settings.cursor.fetchone()
-	qid.value = tipoevento[0]
-	qnombre.value = tipoevento[1]
-	qdescripcion.value = tipoevento[2]
+def neomod_tipoevento(e):
+	try:
+		qid.value = e.control.cells[0].content.value
+		q1 = f'SELECT id, nombre, descripcion FROM bosquetaoista_tipoevento WHERE id = {e.control.cells[0].content.value}'
+		settings.cursor.execute(q1)
+		tipoevento = settings.cursor.fetchone()
+		qnombre.value = tipoevento[1]
+		qdescripcion.value = tipoevento[2]
+	except:
+		qid.value = 0
+		qnombre.value = ''
+		qdescripcion.value = ''
 	settings.contenido.content = ft.Column(
 		[
 			qid, qnombre, qdescripcion, 
 			ft.Row([
-				btn_cancelar, btn_grabar
+				btn_cancelar, btn_borrar, btn_grabar
 			])
 		], 
 		scroll = ft.ScrollMode.AUTO
 	)
 
-def nuevo_tipoevento():
-	qid.value = 0
-	qnombre.value = ''
-	qdescripcion.value = ''
-	settings.contenido.content = ft.Column(
-		[
-			qid, qnombre, qdescripcion, 
-			ft.Row([
-				btn_cancelar, btn_grabar
-			])
-		], 
-		scroll = ft.ScrollMode.AUTO
-	)
+def borrar_tipoevento(e):
+    q1 = f'DELETE FROM bosquetaoista_tipoevento WHERE id = {qid.value}'
+    settings.cursor.execute(q1)
+    settings.mydb.commit()
+    mostrar_tipoeventos()
 
 def grabar_tipoevento():
 	if (qid.value == 0):
@@ -81,6 +78,7 @@ def grabar_tipoevento():
 	mostrar_tipoeventos()
 
 btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_tipoeventos, bgcolor=ft.Colors.BLUE, width=200)
+btn_borrar = ft.Button(content="Borrar", on_click=borrar_tipoevento, bgcolor=ft.Colors.RED, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_tipoevento, bgcolor=ft.Colors.BLUE, width=200)
 
 
