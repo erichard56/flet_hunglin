@@ -9,6 +9,7 @@ import grados
 import casas
 import personas
 import eventos
+import agendas
 
 
 from io import BytesIO
@@ -49,7 +50,7 @@ def main(page: ft.page):
             ft.Divider(),
             ft.Button("Ingresar", width=150, on_click=login.mostrar_ingresar), 
             ft.Button("Personas", width=150, on_click=personas.mostrar_personas),
-            ft.Button("Agenda", width=150, on_click=mostrar_salir),
+            ft.Button("Agenda", width=150, on_click=agendas.mostrar_agendas),
             ft.Button("Eventos", width=150, on_click=eventos.mostrar_eventos), 
             ft.Button("Casas", width=150, on_click=casas.mostrar_casas),
             ft.Button("Grados", width=150, on_click=grados.mostrar_grados),
@@ -78,4 +79,4 @@ def main(page: ft.page):
 
 
 if __name__ == "__main__":
-    ft.run(main, upload_dir="Images")
+    ft.run(main, upload_dir="assets/Images")

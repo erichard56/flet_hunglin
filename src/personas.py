@@ -34,30 +34,36 @@ qis_staff = ft.TextField(label="", width=200)
 async def handle_foto_pick(e: ft.Event[ft.Button]):
     settings.state.file_picker = ft.FilePicker()
     files = await settings.state.file_picker.pick_files(allow_multiple=False)
-    file = files[0]
-    await settings.state.file_picker.upload(
-        files=[
-            ft.FilePickerUploadFile(
-                name=file.name,
-                upload_url=settings.state.pagina.get_upload_url(f"fotos/{file.name}", 600),
-            )
-        ]
-    )
-    qfoto.value = f"fotos/{file.name}"
+    try:
+        file = files[0]
+        await settings.state.file_picker.upload(
+            files=[
+                ft.FilePickerUploadFile(
+                    name=file.name,
+                    upload_url=settings.state.pagina.get_upload_url(f"fotos/{file.name}", 600),
+                )
+            ]
+        )
+        qfoto.value = f"fotos/{file.name}"
+    except:
+        pass
 
 async def handle_cert_pick(e: ft.Event[ft.Button]):
     settings.state.file_picker = ft.FilePicker()
     files = await settings.state.file_picker.pick_files(allow_multiple=False)
-    file = files[0]
-    await settings.state.file_picker.upload(
-        files=[
-            ft.FilePickerUploadFile(
-                name=file.name,
-                upload_url=settings.state.pagina.get_upload_url(f"certificados/{file.name}", 600),
-            )
-        ]
-    )
-    qcertificado.value = file.name
+    try:
+        file = files[0]
+        await settings.state.file_picker.upload(
+            files=[
+                ft.FilePickerUploadFile(
+                    name=file.name,
+                    upload_url=settings.state.pagina.get_upload_url(f"certificados/{file.name}", 600),
+                )
+            ]
+        )
+        qcertificado.value = f"certificados/{file.name}"
+    except:
+        pass
 
 qextra_id = ft.TextField(label="id", width=200, visible=False)
 qextra_nombre_ro = ft.TextField(label="", width=200, read_only=True)
@@ -116,17 +122,93 @@ def modificar_cap(e):
     neomod_persona()
 
 def grabar_persona():
+    # Chequeo de datos necesarios
+    faltantes = []
+    if (len(qnombre.value) == 0):
+        faltantes.append('Nombre')
+    if (len(qapellido.value) == 0):
+        faltantes.append('Apellido')
+    if (qfechanacimiento.value):
+        q = settings.convert_fecha(qfechanacimiento.value)
+        if (q is None):
+            faltantes.append('Error en Fecha de Nacimiento')
+    if (qfechaingreso.value is None):
+        faltantes.append('Fecha de Ingreso')
+    else:
+        q = settings.convert_fecha(qfechaingreso.value)
+        if (q is None):
+            faltantes.append('Error en Fecha de Ingreso')
+    if (qfechaegreso.value):
+        q = settings.convert_fecha(qfechaegreso.value)
+        if (q is None):
+            faltantes.append('Error en Fecha de Egreso')
+    if (settings.ddcasapractica.value == 0):
+        faltantes.append('Casa de Práctica')
+    if (settings.ddgrado.value == 0):
+        faltantes.append('Grado')
+    if (len(faltantes) > 0):
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Faltantes: ' + ', '.join(faltantes))))
+        neomod_persona(True)
+    else:
+        pass
+
     if (qid.value == 0):
         q1 = f'SELECT MAX(orden) FROM bosquetaoista_persona'
         settings.cursor.execute(q1)
         nuevoorden = int(settings.cursor.fetchone()[0]) + 1
-        qfechaingreso.value = settings.convert_fecha(qfechaingreso.value)
-        qfechaegreso.value = settings.convert_fecha(qfechaegreso.value)
-        print('a ', qfechanacimiento.value, ', b ', settings.convert_fecha(qfechanacimiento.value))
-        qfechanacimiento.value = settings.convert_fecha(qfechanacimiento.value)
-        q1 = f'INSERT INTO bosquetaoista_persona (orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff) VALUES ({nuevoorden}, "{qnombre.value}", "{qapellido.value}", "{qusuario.value}", "{qdireccion.value}", "{qlocalidad.value}", "{qcodigo_postal.value}", "{qemail.value}", {qfechanacimiento.value}, {qfechaingreso.value}, {qfechaegreso.value}, "{qcelular.value}", {qnrodoc.value}, {settings.ddcasapractica.value}, {settings.ddgrado.value}, {settings.ddresponsablecasa.value}, {settings.ddtipodoc.value}, {settings.ddestado.value}, "{qfoto.value}", "{qcertificado.value}", "{qclave.value}", {settings.ddSuper.value}, {settings.ddStaff.value})'
-        print(q1)
-    pass
+        q1 = f'INSERT INTO bosquetaoista_persona (orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff) VALUES ({nuevoorden}, "{qnombre.value}", "{qapellido.value}", "{qusuario.value}", "{qdireccion.value}", "{qlocalidad.value}", "{qcodigo_postal.value}", "{qemail.value}", '
+        if (qfechanacimiento.value):
+            qfechanacimiento.value = settings.convert_fecha(qfechanacimiento.value)
+            q1 += f'"{qfechanacimiento.value}", '
+        else:
+            q1 += f'Null, '
+        if (qfechaingreso.value):
+            qfechaingreso.value = settings.convert_fecha(qfechaingreso.value)
+            q1 += f'"{qfechaingreso.value}", '
+        else:
+            q1 += f'Null, '
+        if (qfechaegreso.value):
+            qfechaegreso.value = settings.convert_fecha(qfechaegreso.value)
+            q1 += f'"{qfechaegreso.value}", '
+        else:
+            q1 += f'Null, '
+        q1 += f'"{qcelular.value}", {qnrodoc.value}, {settings.ddcasapractica.value}, {settings.ddgrado.value}, '
+        if (settings.ddresponsable_casa.value):
+            q1 += f'{settings.ddresponsable_casa.value}, '
+        else:
+            q1 += f'Null, '
+        q1 += f'{settings.ddtipodoc.value}, {settings.ddestado.value}, "{qfoto.value}", "{qcertificado.value}", "{qclave.value}", {settings.ddSuper.value}, {settings.ddStaff.value})'
+    else:
+        q1 = f'UPDATE bosquetaoista_persona SET orden = {qorden.value}, nombre = "{qnombre.value}", apellido = "{qapellido.value}", usuario = "{qusuario.value}", direccion  = "{qdireccion.value}", localidad = "{qlocalidad.value}", codigo_postal = "{qcodigo_postal.value}",  email = "{qemail.value}", '
+        if (qfechanacimiento.value):
+            qfechanacimiento.value = settings.convert_fecha(qfechanacimiento.value)
+            q1 += f'fechanacimiento = "{qfechanacimiento.value}", '
+        else:
+            q1 += f'fechanacimiento = Null, '
+        if (qfechaingreso.value):
+            qfechaingreso.value = settings.convert_fecha(qfechaingreso.value)
+            q1 += f'fechaingreso = "{qfechaingreso.value}", '
+        else:
+            q1 += f'fechaingreso = Null, '
+        if (qfechaegreso.value):
+            qfechaegreso.value = settings.convert_fecha(qfechaegreso.value)
+            q1 += f'fechaegreso = "{qfechaegreso.value}", '
+        else:
+            q1 += f'fechaegreso = Null, '
+        q1 += f'celular = "{qcelular.value}", nrodoc = {qnrodoc.value}, casa_practica_id = {settings.ddcasapractica.value}, grado_id = {settings.ddgrado.value}, '
+        if (settings.ddresponsablecasa.value):
+            q1 += f'responsable_casa_id = {settings.ddresponsablecasa.value}, '
+        else:
+            q1 += f'responsable_casa_id = Null, '
+        q1 += f'tipodoc_id = {settings.ddtipodoc.value}, estado_id = {settings.ddestado.value}, foto = "{qfoto.value}", certificado = "{qcertificado.value}", '
+        if (qclave.value):
+            if (qclave.value == qverif.clave):
+                q1 += f'clave = "{clave.value}", '
+        q1 += f'is_superuser = {settings.ddSuper.value}, is_staff = {settings.ddStaff.value} WHERE id = {qid.value}'
+    settings.cursor.execute(q1)
+    settings.mydb.commit()
+    mostrar_personas()
+
 
 def neomod_persona(e):
     try:
@@ -155,13 +237,13 @@ def neomod_persona(e):
         except:
             qfechaegreso.value = ''
         qcelular.value = persona[12]
-        qnrodoc.value = persona[13] if persona[13] is not None else 0
+        qnrodoc.value = int(persona[13]) if persona[13] is not None else 0
         qcasa_practica_id.value = persona[14]
-        settings.ddcasapractica.value = persona[14]
+        settings.ddcasapractica.value = int(persona[14])
         qgrado_id.value = persona[15]
         settings.ddgrado.value = persona[15]
         qresponsable_casa_id.value = persona[16]
-        settings.ddresponsablecasa.value = persona[16] if persona[16] is not None else 0
+        settings.ddresponsablecasa.value = int(persona[16]) if persona[16] is not None else 0
         qtipodoc_id.value = persona[17]
         settings.ddtipodoc.value = persona[17]
         qestado_id.value = persona[18]
@@ -174,9 +256,9 @@ def neomod_persona(e):
             qcertificado.value = 'bosquetaoista/nocert.jpg'
         qclave.value = ''
         qverif.value = ''
-        qis_superuser.value = persona[22]
+        qis_superuser.value = int(persona[22])
         settings.ddSuper.value = qis_superuser.value if type(qis_superuser.value) == int else 0
-        qis_staff.value = persona[23]
+        qis_staff.value = int(persona[23])
         settings.ddStaff.value = qis_staff.value if type(qis_staff.value) == int else 0
     except:
         qid.value = 0
@@ -203,13 +285,13 @@ def neomod_persona(e):
         settings.ddtipodoc.value = settings.ddtipodoc.options[0].key
         qestado_id.value = 0
         settings.ddestado.value = settings.ddestado.options[0].key
-        qfoto.value = qfoto.value = 'bosquetaoista/nophoto.jpg'
-        qcertificado.value = qfoto.value = 'bosquetaoista/nocert.jpg'
+        qfoto.value = 'bosquetaoista/nophoto.jpg'
+        qcertificado.value = 'bosquetaoista/nocert.jpg'
         qclave.value = ''
         qverif.value = ''
-        qis_superuser.value = ''
+        qis_superuser.value = 0
         settings.ddSuper.value = 0
-        qis_staff.value = ''
+        qis_staff.value = 0
         settings.ddStaff.value = 0
 
     q1 = f'SELECT A.id, D.nombre, C.nombre, B.fecha, CONCAT(E.apellido, ", ", E.nombre), F.nombre FROM bosquetaoista_cursante A, bosquetaoista_agenda B, bosquetaoista_evento C, bosquetaoista_tipoevento D, bosquetaoista_persona E, bosquetaoista_tipocursante F WHERE A.persona_id = {qid.value} AND B.id = A.agenda_id AND C.id = B.evento_id AND D.id = C.tipo_id AND E.id = B.orador_id AND F.id = A.tipocursante_id ORDER BY B.fecha'
@@ -292,7 +374,7 @@ def neomod_persona(e):
                 ]),
                 ft.DataRow(cells=[
                     ft.DataCell(ft.Text('Foto:')),
-                    ft.DataCell(ft.Image(src=qfoto.value)),
+                    ft.DataCell(ft.Image(src='Images/' + qfoto.value)),
                     ft.DataCell(
                         ft.Button(
                             content="Seleccionar Foto", icon=ft.Icons.FOLDER_OPEN, on_click=handle_foto_pick,
@@ -303,7 +385,7 @@ def neomod_persona(e):
 
                 ft.DataRow(cells=[
                     ft.DataCell(ft.Text('Certificado:')),
-                    ft.DataCell(ft.Image(src=qcertificado.value)),
+                    ft.DataCell(ft.Image(src='Images/' + qcertificado.value)),
                     ft.DataCell(
                         ft.Button(
                             content="Seleccionar Certificado", icon=ft.Icons.FOLDER_OPEN, on_click=handle_cert_pick,
@@ -313,15 +395,15 @@ def neomod_persona(e):
                 ]),
                 ft.DataRow(cells=[
                     ft.DataCell(ft.Text('Usuario:')),
-                    ft.DataCell(qusuario),
-                    ft.DataCell(settings.ddSuper),
-                    ft.DataCell(settings.ddStaff),
+                    ft.DataCell(qusuario) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text(qusuario.value)),
+                    ft.DataCell(settings.ddSuper) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('Superuser ' + str(settings.ddSuper.value))),
+                    ft.DataCell(settings.ddStaff) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('Staff ' +  str(settings.ddStaff.value))),
                 ]),
                 ft.DataRow(cells=[
                     ft.DataCell(ft.Text('Clave:')),
-                    ft.DataCell(qclave),
-                    ft.DataCell(ft.Text('Verificacion:')),
-                    ft.DataCell(qverif),
+                    ft.DataCell(qclave) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('')),
+                    ft.DataCell(ft.Text('Verificacion:')) ,
+                    ft.DataCell(qverif) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('')),
                 ]),
             ]
         ),
@@ -382,7 +464,7 @@ def neomod_persona(e):
 
 def mostrar_personas():
     if (settings.log_is_superuser == 1):
-        q1 = f'SELECT A.id, A.orden, B.nombre, A.foto, CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
+        q1 = f'SELECT A.id, A.orden, B.nombre, CONCAT("Images/", A.foto), CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
         if (int(settings.ddestadoTodos.value) > 0):
             q1 += f' AND A.estado_id = {settings.ddestadoTodos.value}'
         if (int(settings.ddcasaTodos.value) > 0):
@@ -393,15 +475,17 @@ def mostrar_personas():
             q1 += f' AND (A.nombre like "%{qbuscar.value}%" OR A.apellido like "%{qbuscar.value}%")'
         q1 += f' ORDER BY orden'
     elif (settings.log_is_staff == 1):
-        q1 = f'SELECT A.id, A.orden, B.nombre, A.foto, CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE A.id = {settings.log_id.value} AND B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
+        q1 = f'SELECT A.id, A.orden, B.nombre, CONCAT("Images/", A.foto), CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE A.id = {settings.log_id.value} AND B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
         q1 += f' UNION'
-        q1 += f' SELECT A.id, A.orden, B.nombre, A.foto, CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE B.id = A.estado_id and C.id = A.grado_id AND D.id = A.casa_practica_id AND A.casa_practica_id in (SELECT responsable_casa_id FROM bosquetaoista_persona WHERE id = {settings.log_id.value})'
+        q1 += f' SELECT A.id, A.orden, B.nombre, CONCAT("Images/", A.foto), CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE B.id = A.estado_id and C.id = A.grado_id AND D.id = A.casa_practica_id AND A.casa_practica_id in (SELECT responsable_casa_id FROM bosquetaoista_persona WHERE id = {settings.log_id.value})'
         if (int(settings.ddestadoTodos.value) > 0):
             q1 += f' AND A.estado_id = {settings.ddestadoTodos.value}'
         if (int(settings.ddcasaTodos.value) > 0):
             q1 += f' AND A.casa_practica_id = {settings.ddcasaTodos.value}'
         if (int(settings.ddgradoTodos.value) > 0):
             q1 += f' AND A.grado_id = {settings.ddgradoTodos.value}'
+        if (len(qbuscar.value) > 0):
+            q1 += f' AND (A.nombre like "%{qbuscar.value}%" OR A.apellido like "%{qbuscar.value}%")'
         q1 += f' ORDER BY orden'
     else:
         return

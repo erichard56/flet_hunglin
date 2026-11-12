@@ -1,0 +1,83 @@
+
+ENERO		Maidana, Maria Gabriela		ENE  1
+		Pavan, Alejandra		ENE 15
+		Pijuan , Liliana Graciela	ENE 15
+		Rossotti, Fabián Jorge		ENE 16
+		Debello, Daniel			ENE 17
+		Duarte, Maria Eva		ENE 18
+		Giménez, Nancy Lorena		ENE 22
+		Romano, Néstor Emilio		ENE 23
+		Bein de Kot, Marina Silvia	ENE 25
+		Esperón, Pablo			ENE 25
+		Radziwan, Christian Alexis	ENE 27
+		Vera, Claudio Javier		ENE 28
+	
+FEBRERO		Vasquez, Liliana		FEB  9
+		Polo, Guillermo Adrián		FEB 14
+		Cochon, Adriana Cristina	FEB 15
+		Muñoz, Daiana			FEB 16
+		Díaz, Felipe			FEB 19
+
+MARZO		Caraglia, Carlos		MAR  3
+		Pijuán, Daniel Alberto		MAR  3
+		de los Dolores, Liliana Edith	MAR 10
+		Centurión, Roberto		MAR 18
+		Izquierdo, Ramona		MAR 20
+		Romero, Enrique			MAR 20
+		Pantarotto, Esteban José	MAR 24
+
+ABRIL		Leonelli, Alberto		ABR  5
+		Corso, Jose			ABR  8
+		Silberberg, Roxana Graciela	ABR  8
+		Fernández , Graciela Norma	ABR 17
+		Rossi, Beatriz			ABR 30
+
+MAYO		Guzman, Martin Nicolas		MAY  1
+		Martinez, Oscar Alberto		MAY  4
+		Arrieta, Susana			MAY 19
+		Racarbutto, Nora		MAY 19
+		Gecel, Aida			MAY 20
+		Févola, Rodolfo			MAY 28
+
+JUNIO		Eguren, Diego Maximiliano	JUN  4
+		Haag, Julio Cesar		JUN 11
+		Kot, Pablo Ariel		JUN 20
+		Gracias Re, Claudio Daniel	JUN 22
+
+JULIO		Pugliese, Patricia Ana María	JUL  5
+		Deniz, Olga			JUL 10
+		Ramirez, Alicia Norma		JUL 10
+		Zucal, Carina			JUL 11
+		Durán Agra, Roberto Hector 	JUL 20
+		Calar, Elisa			JUL 30
+
+AGOSTO		Cohen, Raquel Alejandra		AGO  3
+		Saboundji, Hilda Alicia		AGO  7
+		Nuñez, Martin			AGO 18
+		Miguez, Beatriz			AGO 20
+		Mobilia, Maria Gabriela		AGO 25
+
+SEPTIEMBRE	Cerda, Sandra Catalina		SEP 14
+		Bugarín Díaz, José Luis		SEP 21
+		Parodi, Mirna			SEP 24
+		Castillo, Javier		SEP 28
+
+OCTUBRE		Seisdedos, Gabriel Roberto	OCT 10
+		Ruscio, Alejandro Martin	OCT 14
+		Macieras, Graciela		OCT 19
+		Cueva, Nelida Cristina 		OCT 20
+		Vitale, Gustavo			OCT 20
+		Malpede, Agustín		OCT 26
+
+NOVIEMBRE	Hynek, Cecilia Nora		NOV 22
+		Oviedo, Fernando Cesar		NOV 24
+		Richard, Enrique		NOV 29
+
+DICIEMBRE	Paez, Ramon			DIC  1
+		Rosende, Gonzalo Daniel		DIC  9
+		Demelli, Marcela Alejandra	DIC 12
+		Paterno, Eduardo Carlos		DIC 12
+		Friedman, Mario Isaac		DIC 19
+		Lopez Baltazar, Cesar Leonardo	DIC 24
+		Saura, Rubén Ernesto		DIC 27
+		Paz, Susana			DIC 30

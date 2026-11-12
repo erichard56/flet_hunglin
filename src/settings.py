@@ -6,13 +6,20 @@ import mysql.connector
 
 os.environ["FLET_SECRET_KEY"] = "flet-hunglin"
 
-# database
+# database local
 mydb = mysql.connector.connect(
     host = '127.0.0.1',        #'45.227.160.222',
-    user = 'root',      #'uv029301_mstocks',
-    password = 'Mer2#lin', #'mstocksuv029301mstocks',
+    user = 'root',
+    password = 'Mer2#lin',
     database = 'hunglin'
 )
+# database de produccion
+# mydb = mysql.connector.connect(
+#     host = '45.162.169.97',
+#     user = 'hunglin',
+#     password = 'Rafaela4840',\
+#     database = 'hunglin'
+# )
 cursor = mydb.cursor(buffered=True)
 
 
@@ -26,16 +33,20 @@ state = State()
 
 
 def convert_fecha(fecha):
-	if (fecha):
-		f = fecha.split('/')
-		if (len(f) == 3):
-			return(datetime.datetime(int(f[2]), int(f[1]), int(f[0])))
-		elif (len(f) == 2):
-			return(datetime.datetime(int(f[1]), int(f[0]), 1))
-		else:
-			return(datetime.datetime(int(f[0]), 1, 1))
-	else:
-		return('')
+    if (fecha):
+        f = fecha.split('/')
+        if (len(f) == 3):
+            dia = int(f[0])
+            mes = int(f[1])
+            anio = int(f[2])
+            if ((1 <= dia <= 31) and (1 <= mes <= 12) and (1900 < anio)):
+                return(datetime.date(anio, mes, dia))
+            else:
+                return(None)
+        else:
+            return(None)
+    else:
+        return(None)
 
 
 # login
@@ -149,15 +160,16 @@ ddresponsablecasaTodos = ft.Dropdown(
     value=0,
     options=[ft.DropdownOption(key=0, text='Todas')]
 )
-q1 = f'SELECT id, nombre FROM bosquetaoista_casa ORDER BY nombre'
+q1 = f'SELECT id, nombre, activa FROM bosquetaoista_casa ORDER BY nombre'
 cursor.execute(q1)
 casas = cursor.fetchall()
 for casa in casas:
     ddcasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
     ddcasaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
-    ddcasapractica.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+    if (int(casa[2]) == 1):
+        ddcasapractica.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
+        ddresponsablecasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
     ddcasapracticaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
-    ddresponsablecasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
     ddresponsablecasaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
 
 ddtipodoc = ft.Dropdown(
@@ -201,3 +213,24 @@ for tipoevento in tipoeventos:
     ddtipoevento.options.append(ft.DropdownOption(key=tipoevento[0], text=tipoevento[1]))
 ddtipoevento.value = ddtipoevento.options[0].key
 
+ddevento = ft.Dropdown(
+    value=0,
+    options=[]
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_evento ORDER BY nombre'
+cursor.execute(q1)
+eventos = cursor.fetchall()
+for evento in eventos:
+    ddevento.options.append(ft.DropdownOption(key=evento[0], text=evento[1]))
+ddevento.value = ddevento.options[0].key
+
+ddpersona = ft.Dropdown(
+    value=0,
+    options=[]
+)
+q1 = f'SELECT id, CONCAT(apellido, ", ", nombre), estado_id FROM bosquetaoista_persona WHERE estado_id in (SELECT id from bosquetaoista_tipoestado WHERE nombre = "Activo") ORDER BY orden'
+cursor.execute(q1)
+personas = cursor.fetchall()
+for persona in personas:
+    ddpersona.options.append(ft.DropdownOption(key=persona[0], text=persona[1]))
+ddpersona.value = ddpersona.options[0].key
