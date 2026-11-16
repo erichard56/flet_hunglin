@@ -1,8 +1,9 @@
-import os
+import flet as ft
+
 from dataclasses import dataclass, field
 import datetime
-import flet as ft
 import mysql.connector
+import os
 
 os.environ["FLET_SECRET_KEY"] = "flet-hunglin"
 
@@ -53,8 +54,11 @@ def convert_fecha(fecha):
 log_usuario = ft.TextField(label="Usuario", width=200, autofocus=True)
 log_password = ft.TextField(label="Clave", password=True, can_reveal_password=True, width=200)
 log_id = ft.TextField(label="id_usuario")
-log_is_superuser: int
-log_is_staff: int
+log_is_superuser: int = 0
+log_is_staff: int = 0
+
+ruta = os.getcwd()
+ruta = '/'.join([ruta[:ruta.find('.flet')], 'src/assets/Images/libros/'])
 
 contenido = ft.Container(
     expand=True,
@@ -234,3 +238,14 @@ personas = cursor.fetchall()
 for persona in personas:
     ddpersona.options.append(ft.DropdownOption(key=persona[0], text=persona[1]))
 ddpersona.value = ddpersona.options[0].key
+
+ddcolores = ft.Dropdown(
+    value = 0,
+    options=[ft.DropdownOption(key=0, text='Todos')]
+)
+q1 = f'SELECT id, color FROM bosquetaoista_libro ORDER BY numero'
+cursor.execute(q1)
+colores = cursor.fetchall()
+for color in colores:
+    ddcolores.options.append(ft.DropdownOption(key=color[0], text=color[1]))
+ddcolores.value = ddcolores.options[0].key

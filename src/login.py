@@ -39,19 +39,18 @@ def fnc_ingresar(e: ft.ControlEvent) -> None:
                 ft.Text(frase[0], size=18, text_align=ft.TextAlign.CENTER),
                 ft.Text(frase[1], size=14, text_align=ft.TextAlign.CENTER),
                 ft.Divider(),
-#                ft.Image(src='bosquetaoista/EscuelaTaoistaHungLin.jpg'),
             ])
         else:
             settings.log_usuario.value = None
             settings.log_password.value = None
             settings.log_id.value = None
-            ft.Text(f"Usuario o Clave Invalido")
+            settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("Usuario o Clave Invalido")))
 
     else:
         settings.log_usuario.value = None
         settings.log_password.value = None
         settings.log_id.value = None
-        ft.Text(f"Usuario o Clave Invalido ")
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("Usuario o Clave Invalido")))
 
 btn_ingresar = ft.Button(content="Ingresar", on_click=fnc_ingresar, bgcolor=ft.Colors.BLUE, width=120)
 

@@ -1,6 +1,9 @@
 import flet as ft
 import flet_datatable2 as ftd
 
+import ssl
+import os
+
 import settings
 import login
 import tipoextras
@@ -10,16 +13,17 @@ import casas
 import personas
 import eventos
 import agendas
+import libros
+import actas
 
-
-from io import BytesIO
-import base64
-import ssl
-from datetime import date
-import os
-import shutil
 # Globally disable SSL certificate verification
 ssl._create_default_https_context = ssl._create_unverified_context
+
+# from io import BytesIO
+# import base64
+# from datetime import date
+# import shutil
+
 
 os.environ["FLET_SECRET_KEY"] = "tu_clave_secreta_segura"
 
@@ -31,12 +35,11 @@ def main(page: ft.page):
     page.window.height = 700
     page.padding = 20
 
-
-
     # Zona de Salir
     def mostrar_salir(e=None):
         settings.log_usuario.value = ''
         settings.log_password.value = ''
+        settings.log_is_superuser = 0
         login.mostrar_ingresar()
 
     # Menú lateral
@@ -56,8 +59,8 @@ def main(page: ft.page):
             ft.Button("Grados", width=150, on_click=grados.mostrar_grados),
             ft.Button("Tipo Eventos", width=150, on_click=tipoeventos.mostrar_tipoeventos), 
             ft.Button("Tipo Extras", width=150, on_click=tipoextras.mostrar_tipoextras),
-            ft.Button("Libros", width=150, on_click=mostrar_salir),
-            ft.Button("Actas Lista", width=150, on_click=mostrar_salir),
+            ft.Button("Libros", width=150, on_click=libros.mostrar_libros),
+            ft.Button("Buscar Actas", width=150, on_click=actas.buscar_actas),
             ft.Button("Salir", width=150, on_click=mostrar_salir),
         ])
     )
@@ -76,7 +79,6 @@ def main(page: ft.page):
     # Pantalla inicial
     login.mostrar_ingresar()
     page.update()
-
 
 if __name__ == "__main__":
     ft.run(main, upload_dir="assets/Images")

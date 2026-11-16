@@ -74,7 +74,7 @@ def mostrar_casas():
             ]
         ) 
     ],
-    scroll=ft.ScrollMode.AUTO) if settings.log_usuario.value != '' else ft.Text(f"Debe Ingresar primero")
+    scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 qid = ft.TextField(label="id", width=200, visible=False)
 qnombre = ft.TextField(label="Nombre", width=300)
@@ -85,7 +85,6 @@ def borrar_casa(e):
     settings.cursor.execute(q1)
     settings.mydb.commit()
     mostrar_casas()
-
 
 def neomod_casa(e):
     try:
@@ -100,7 +99,6 @@ def neomod_casa(e):
         qid.value = 0
         qnombre.value = ''
         qdireccion.value = ''
-
     settings.contenido.content = ft.Column(
 		[
             ft.Divider(),

@@ -33,7 +33,7 @@ def mostrar_tipoextras():
 			]
 		) 
 	],
-	scroll=ft.ScrollMode.AUTO) if settings.log_usuario.value != '' else ft.Text(f"Debe Ingresar primero")
+	scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 
 qid = ft.TextField(label="id", width=200, visible=False)
@@ -64,7 +64,6 @@ def neomod_tipoextra(e):
 
 def borrar_tipoextra(e):
     q1 = f'DELETE FROM bosquetaoista_tipoextra WHERE id = {qid.value}'
-    print(q1)
     settings.cursor.execute(q1)
     settings.mydb.commit()
     mostrar_tipoextras()
