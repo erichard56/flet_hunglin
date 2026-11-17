@@ -13,6 +13,8 @@ qacta_nroacta = ft.TextField(label="Nro de Acta", width=200)
 qacta_titulo = ft.TextField(label="Titulo", width=400)
 qacta_claves = ft.TextField(label="Claves", width=600)
 
+qfolio = ft.TextField(label="Folio", width=200)
+
 def buscar_actas():
     q1 = f'SELECT A.id, B.color, A.nro_acta, A.titulo, A.claves FROM bosquetaoista_acta A, bosquetaoista_libro B WHERE '
     if (qbusqueda.value):
@@ -51,6 +53,12 @@ def buscar_actas():
         ) 
     ], scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
+def borrar_folio(e):
+    file = qfolio.value.split('/')
+    arch = '/'.join([settings.ruta, file[2], file[3], file[4]])
+    if os.path.exists(arch):
+        os.remove(arch)
+    mostrar_acta(qacta_id.value)
 
 def mostrar_actas():
     q1 = f'SELECT id, nro_acta, titulo, claves FROM bosquetaoista_acta WHERE '
@@ -61,7 +69,6 @@ def mostrar_actas():
     q1 += f' 1 = 1 ORDER BY nro_acta'
     settings.cursor.execute(q1)
     actas = settings.cursor.fetchall()
-    print(settings.log_is_superuser)
     settings.contenido.content = ft.Column(
     [
         ft.DataTable(
@@ -86,6 +93,22 @@ def mostrar_actas():
     ],
     scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
+btn_borrar_folio = ft.Button(content="Borrar Folio", on_click=borrar_folio, bgcolor=ft.Colors.RED, width=200)
+
+def opciones_folio(e, folio):
+    qfolio.value = folio
+    settings.contenido.content = ft.Column(
+    [
+        ft.Column(
+            expand=True,
+            scroll=ft.ScrollMode.ALWAYS,
+            controls = ([
+                ft.Row([btn_volver, btn_borrar_folio]),
+                ft.Column(ft.Image(src=folio, expand=True))
+            ])
+        )
+    ])
+
 
 def mostrar_acta(e):
     try:
@@ -104,7 +127,8 @@ def mostrar_acta(e):
     folioruta = '/'.join(['Images/libros', qcolor, str(qacta_nroacta.value)])
     folios = []
     for folio in sorted(os.listdir(actaruta)):
-        folios.append('/'.join([folioruta, folio]))
+        if (os.path.exists('/'.join([actaruta, folio]))):
+            folios.append('/'.join([folioruta, folio]))
     settings.contenido.content = ft.Column(
         [
             ft.Divider(),
@@ -128,16 +152,20 @@ def mostrar_acta(e):
                 spacing=5,
                 run_spacing=5,
                 controls=[
-                    ft.Image(
-                        src=folio,
-                        width=200,
-                        repeat=ft.ImageRepeat.NO_REPEAT,
-                        border_radius=ft.BorderRadius.all(10),
-                    )
-                    for folio in folios
+                    ft.Button(None,
+                        ft.Image(
+                            src=folio,
+                            width=200,
+                        ),
+                        on_click=lambda e, folio=folio: opciones_folio(e, folio),
+                    ) for folio in folios
                 ],
             ) if folios else ft.Text('')
         ])
 
 btn_buscar = ft.Button(content="Buscar", on_click=buscar_actas, bgcolor=ft.Colors.BLUE, width=200)
 btn_volver = ft.Button(content="Volver", on_click=buscar_actas, bgcolor=ft.Colors.BLUE, width=200)
+
+settings.ddcolores.on_select = buscar_actas
+
+qbusqueda.on_submit = buscar_actas

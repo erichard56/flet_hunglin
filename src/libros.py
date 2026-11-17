@@ -80,7 +80,7 @@ def mostrar_libros():
     scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 def nuevo_libro(e):
-    qid = 0
+    qid.value = 0
     neomod_libro()
 
 def modificar_libro(e):
@@ -200,7 +200,7 @@ def opciones_folio(e, folio):
             scroll=ft.ScrollMode.ALWAYS,
             controls = ([
                 ft.Row([btn_volver, btn_borrar_folio]),
-                ft.Column(ft.Image(src=folio, width=800))
+                ft.Column(ft.Image(src=folio, expand=True))
             ])
         )
     ])
@@ -222,7 +222,8 @@ def neomod_acta(acta_id):
         folioruta = '/'.join(['Images/libros', qcolor.value, str(qacta_nroacta.value)])
         folios = []
         for folio in sorted(os.listdir(actaruta)):
-            folios.append('/'.join([folioruta, folio]))
+            if (os.path.exists('/'.join([actaruta, folio]))):
+                folios.append('/'.join([folioruta, folio]))
         
     else:
         qacta_id.value = 0
@@ -257,7 +258,6 @@ def neomod_acta(acta_id):
                         ft.Image(
                             src=folio,
                             width=200,
-#                            repeat=ft.ImageRepeat.NO_REPEAT,
                         ),
                         on_click=lambda e, folio=folio: opciones_folio(e, folio),
                     ) for folio in folios
@@ -283,4 +283,4 @@ btn_acta_volver = ft.Button(content="Volver", on_click=neomod_libro, bgcolor=ft.
 btn_acta_borrar = ft.Button(content="Borrar", on_click=borrar_acta, bgcolor=ft.Colors.RED, width=200)
 btn_acta_grabar = ft.Button(content="Grabar", on_click=grabar_acta, bgcolor=ft.Colors.BLUE, width=200)
 
-btn_volver = ft.Button(content="Volver", on_click=volver_acta, bgcolor=ft.Colors.BLUE, width=200)
+btn_volver = ft.Button(content="Volver", on_click=mostrar_libros, bgcolor=ft.Colors.BLUE, width=200)
