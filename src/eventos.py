@@ -46,7 +46,7 @@ def neomod_evento(e):
     settings.contenido.content = ft.Column(
         [
             qid, settings.ddtipoevento, qnombre, qdescripcion, qfecha,
-            ft.Row([btn_cancelar, btn_borrar, btn_grabar])
+            ft.Row([btn_volver, btn_borrar, btn_grabar])
         ]
     )
 
@@ -102,5 +102,5 @@ def mostrar_eventos():
 ddorden.on_select = mostrar_eventos
 
 btn_borrar = ft.Button(content="Borrar", on_click=borrar_evento, bgcolor=ft.Colors.RED, width=200)
-btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_eventos, bgcolor=ft.Colors.BLUE, width=200)
+btn_volver = ft.Button(content="Volver", on_click=mostrar_eventos, bgcolor=ft.Colors.BLUE, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_evento, bgcolor=ft.Colors.BLUE, width=200)

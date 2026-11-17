@@ -87,7 +87,7 @@ def neomod_extra(e):
     settings.contenido.content = ft.Column(
     [
         qextra_id, settings.ddtipoextra, qextra_comentario, 
-        ft.Row([btn_cancelar_extra, btn_borrar_extra, btn_grabar_extra]),
+        ft.Row([btn_volver_extra, btn_borrar_extra, btn_grabar_extra]),
     ]
     )
 
@@ -281,7 +281,7 @@ def neomod_persona(e):
     settings.contenido.content = ft.Column([
         ft.Row([
             ft.Text('DATOS', size=24),
-            btn_cancelar, btn_grabar_persona],
+            btn_volver, btn_grabar_persona],
         ),
         ft.DataTable(
             heading_row_height = 0,
@@ -515,7 +515,7 @@ settings.ddgradoTodos.on_select = mostrar_personas
 settings.ddcasaTodos.on_select = mostrar_personas
 
 qbuscar = ft.TextField(label="Buscar", width=200, on_submit=mostrar_personas)
-btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_personas, bgcolor=ft.Colors.BLUE, width=180)
+btn_volver = ft.Button(content="Volver", on_click=mostrar_personas, bgcolor=ft.Colors.BLUE, width=180)
 btn_nueva_persona = ft.Button(content="Nueva Persona", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
 btn_grabar_persona = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
 
@@ -524,6 +524,6 @@ btn_grabar_cap = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft
 
 btn_nuevo_extra = ft.Button(content="Nuevo Extra", on_click=neomod_extra, bgcolor=ft.Colors.BLUE, width=180)
 btn_grabar_extra = ft.Button(content="Grabar", on_click=grabar_extra, bgcolor=ft.Colors.BLUE, width=180)
-btn_cancelar_extra = ft.Button(content="Cancelar", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_volver_extra = ft.Button(content="Volver", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
 btn_borrar_extra = ft.Button(content="Borrar", on_click=borrar_extra, bgcolor=ft.Colors.RED, width=180)
 

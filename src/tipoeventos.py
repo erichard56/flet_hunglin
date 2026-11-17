@@ -56,7 +56,7 @@ def neomod_tipoevento(e):
 		[
 			qid, qnombre, qdescripcion, 
 			ft.Row([
-				btn_cancelar, btn_borrar, btn_grabar
+				btn_volver, btn_borrar, btn_grabar
 			])
 		], 
 		scroll = ft.ScrollMode.AUTO
@@ -77,7 +77,7 @@ def grabar_tipoevento():
 	settings.mydb.commit()
 	mostrar_tipoeventos()
 
-btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_tipoeventos, bgcolor=ft.Colors.BLUE, width=200)
+btn_volver = ft.Button(content="Volver", on_click=mostrar_tipoeventos, bgcolor=ft.Colors.BLUE, width=200)
 btn_borrar = ft.Button(content="Borrar", on_click=borrar_tipoevento, bgcolor=ft.Colors.RED, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_tipoevento, bgcolor=ft.Colors.BLUE, width=200)
 

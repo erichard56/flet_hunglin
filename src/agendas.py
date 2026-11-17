@@ -54,7 +54,7 @@ def mostrar_agenda(e):
                     qid, qfecha, settings.ddevento
                 ]), 
                 settings.ddpersona,
-                ft.Row([btn_cancelar, btn_borrar, btn_grabar])
+                ft.Row([btn_volver, btn_borrar, btn_grabar])
             ]),
             ft.Divider(),
             ft.DataTable(
@@ -138,5 +138,5 @@ def mostrar_agendas():
     scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 btn_borrar = ft.Button(content="Borrar", on_click=borrar_agenda, bgcolor=ft.Colors.RED, width=200)
-btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_agendas, bgcolor=ft.Colors.BLUE, width=200)
+btn_volver = ft.Button(content="Volver", on_click=mostrar_agendas, bgcolor=ft.Colors.BLUE, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_agenda, bgcolor=ft.Colors.BLUE, width=200)

@@ -103,7 +103,7 @@ def neomod_casa(e):
             ft.Divider(),
 			qid, qnombre, qdireccion, 
 			ft.Row([
-				settings.ddcasaestado, btn_cancelar, btn_borrar, btn_grabar
+				settings.ddcasaestado, btn_volver, btn_borrar, btn_grabar
 			]),
             ft.Divider(),
 		],
@@ -119,7 +119,7 @@ def grabar_casa():
 	settings.mydb.commit()
 	mostrar_casas()
 
-btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_casas, bgcolor=ft.Colors.BLUE, width=200)
+btn_volver = ft.Button(content="Volver", on_click=mostrar_casas, bgcolor=ft.Colors.BLUE, width=200)
 btn_borrar = ft.Button(content="Borrar", on_click=borrar_casa, bgcolor=ft.Colors.RED, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_casa, bgcolor=ft.Colors.BLUE, width=200)
 

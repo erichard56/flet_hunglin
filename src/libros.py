@@ -15,6 +15,8 @@ qacta_nroacta = ft.TextField(label="Nro de Acta", width=200)
 qacta_titulo = ft.TextField(label="Titulo", width=400)
 qacta_claves = ft.TextField(label="Claves", width=600)
 
+qfolio = ft.TextField(label="Folio", width=200)
+
 # funciones necesarias para cargar los folios
 async def handle_foto_pick(e: ft.Event[ft.Button]):
     settings.state.file_picker = ft.FilePicker()
@@ -111,7 +113,7 @@ def neomod_libro():
             ft.Column([
                 ft.Row([qid, qcolor, qnumero]),
                 ft.Row([qfecha_inicio, qfecha_cierre]),
-                ft.Row([btn_cancelar, btn_borrar, btn_grabar]),
+                ft.Row([btn_volver, btn_borrar, btn_grabar]),
             ]),
             ft.Divider(),
             ft.Button(content="Nueva Acta", on_click=nueva_acta, bgcolor=ft.Colors.BLUE, width=200),
@@ -166,7 +168,7 @@ def grabar_libro():
     libroruta = '/'.join([settings.ruta, color])
     os.makedirs(libroruta, exist_ok=True)
 
-btn_cancelar = ft.Button(content="Cancelar", on_click=mostrar_libros, bgcolor=ft.Colors.BLUE, width=200)
+btn_volver = ft.Button(content="Volver", on_click=mostrar_libros, bgcolor=ft.Colors.BLUE, width=200)
 btn_borrar = ft.Button(content="Borrar", on_click=borrar_libro, bgcolor=ft.Colors.RED, width=200)
 btn_grabar = ft.Button(content="Grabar", on_click=grabar_libro, bgcolor=ft.Colors.BLUE, width=200)
 
@@ -179,6 +181,32 @@ def modificar_acta(e):
     else:
         qacta_id.value = e.control.cells[0].content.value
     neomod_acta(int(qacta_id.value))
+
+def borrar_folio(e):
+    file = qfolio.value.split('/')
+    arch = '/'.join([settings.ruta, file[2], file[3], file[4]])
+    if os.path.exists(arch):
+        os.remove(arch)
+    neomod_acta(qacta_id.value)
+    
+btn_borrar_folio = ft.Button(content="Borrar Folio", on_click=borrar_folio, bgcolor=ft.Colors.RED, width=200)
+
+def opciones_folio(e, folio):
+    qfolio.value = folio
+    settings.contenido.content = ft.Column(
+    [
+        ft.Column(
+            expand=True,
+            scroll=ft.ScrollMode.ALWAYS,
+            controls = ([
+                ft.Row([btn_volver, btn_borrar_folio]),
+                ft.Column(ft.Image(src=folio, width=800))
+            ])
+        )
+    ])
+
+def volver_acta(e):
+    neomod_acta(qacta_id.value)
 
 def neomod_acta(acta_id):
     if (int(acta_id) > 0):
@@ -210,7 +238,7 @@ def neomod_acta(acta_id):
                 ft.Divider(),
                 ft.Row([qacta_id, qacta_nroacta, qacta_titulo]),
                 ft.Row([qacta_claves]),
-                ft.Row([btn_acta_cancelar, btn_acta_borrar, btn_acta_grabar]),
+                ft.Row([btn_acta_volver, btn_acta_borrar, btn_acta_grabar]),
             ]),
             ft.Divider(),
             ft.Button(
@@ -225,13 +253,14 @@ def neomod_acta(acta_id):
                 spacing=5,
                 run_spacing=5,
                 controls=[
-                    ft.Image(
-                        src=folio,
-                        width=200,
-                        repeat=ft.ImageRepeat.NO_REPEAT,
-                        border_radius=ft.BorderRadius.all(10),
-                    )
-                    for folio in folios
+                    ft.Button(None,
+                        ft.Image(
+                            src=folio,
+                            width=200,
+#                            repeat=ft.ImageRepeat.NO_REPEAT,
+                        ),
+                        on_click=lambda e, folio=folio: opciones_folio(e, folio),
+                    ) for folio in folios
                 ],
             ) if folios else ft.Text('')
         ])
@@ -250,6 +279,8 @@ def grabar_acta():
     os.makedirs(actaruta, exist_ok=True)
     neomod_libro()
 
-btn_acta_cancelar = ft.Button(content="Cancelar", on_click=neomod_libro, bgcolor=ft.Colors.BLUE, width=200)
+btn_acta_volver = ft.Button(content="Volver", on_click=neomod_libro, bgcolor=ft.Colors.BLUE, width=200)
 btn_acta_borrar = ft.Button(content="Borrar", on_click=borrar_acta, bgcolor=ft.Colors.RED, width=200)
 btn_acta_grabar = ft.Button(content="Grabar", on_click=grabar_acta, bgcolor=ft.Colors.BLUE, width=200)
+
+btn_volver = ft.Button(content="Volver", on_click=volver_acta, bgcolor=ft.Colors.BLUE, width=200)
