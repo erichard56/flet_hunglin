@@ -1,3 +1,27 @@
+# • Configura tu bloque de servidor en NGINX (/etc/nginx/sites-available/flet):
+# nginx
+# -----
+# server {
+#     listen 80;
+#     server_name tu_dominio_o_ip;
+
+#     location / {
+#         proxy_pass http://127.0.0.1:8500; # Cambia al puerto de tu app Flet
+#         proxy_http_version 1.1;
+#         proxy_set_header Upgrade $http_upgrade;
+#         proxy_set_header Connection "upgrade";
+#         proxy_set_header Host $host;
+#         proxy_cache_bypass $http_upgrade;
+#     }
+# }
+#
+# Verificar la configuración y reiniciar NGINX:
+# bash
+# ----
+# sudo nginx -t
+# sudo systemctl restart nginx
+
+
 import flet as ft
 import flet_datatable2 as ftd
 
@@ -53,7 +77,7 @@ def main(page: ft.page):
             ft.Divider(),
             ft.Button("Ingresar", width=150, on_click=login.mostrar_ingresar), 
             ft.Button("Personas", width=150, on_click=personas.mostrar_personas),
-            ft.Button("Agenda", width=150, on_click=agendas.mostrar_agendas),
+            ft.Button("Agendas", width=150, on_click=agendas.mostrar_agendas),
             ft.Button("Eventos", width=150, on_click=eventos.mostrar_eventos), 
             ft.Button("Casas", width=150, on_click=casas.mostrar_casas),
             ft.Button("Grados", width=150, on_click=grados.mostrar_grados),

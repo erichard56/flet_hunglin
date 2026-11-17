@@ -214,7 +214,7 @@ def neomod_acta(acta_id):
             ]),
             ft.Divider(),
             ft.Button(
-                content="Seleccionar Folio(s)", icon=ft.Icons.FOLDER_OPEN, on_click=handle_foto_pick,
+                content="Agregar Folio(s)", icon=ft.Icons.FOLDER_OPEN, on_click=handle_foto_pick,
             ),
 
             ft.GridView(

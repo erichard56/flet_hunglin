@@ -12,37 +12,48 @@ def borrar_agenda(e):
     settings.mydb.commit()
     mostrar_agendas()
 
-def modificar_cursante(e):
-    id = e.control.cells[0].content.value 
-    q1 = f'SELECT * FROM bosquetaoista_cursante WHERE id = {id}'
-    settings.cursor.execute(q1)
-    tipocursante_id = settings.cursor.fetchone()
-    print(cursante_id, tipocursante_id)
+def modificar_estado(e, cursante, agenda_id, estado):
+    if (estado == "Borrar"):
+        if (cursante[0] != cursante[2]):        # quiere decir que no esta en tabla cursante
+            q1 = f'DELETE FROM bosquetaoista_cursante WHERE id = {cursante[0]}'
+            settings.cursor.execute(q1)
+            settings.mydb.commit()
+    else:
+        q1 = f'SELECT id FROM bosquetaoista_tipocursante WHERE nombre = "{estado}"'
+        settings.cursor.execute(q1)
+        tipocursante_id = settings.cursor.fetchone()
+        if (cursante[0] == cursante[2]):        # quiere decir que no esta en tabla cursante
+            q1 = f'INSERT INTO bosquetaoista_cursante (agenda_id, persona_id, tipocursante_id) VALUES ({agenda_id}, {cursante[0]}, {tipocursante_id[0]})'
+        else:
+            q1 = f'UPDATE bosquetaoista_cursante SET tipocursante_id = {tipocursante_id[0]} WHERE id = {cursante[0]}'
+        settings.cursor.execute(q1)
+        settings.mydb.commit()
+    mostrar_agenda(e)
 
-def neomod_agenda(e):
+def mostrar_agenda(e):
     try:
         qid.value = e.control.cells[0].content.value
-        q1 = f'SELECT id, fecha, evento_id, orador_id FROM bosquetaoista_agenda WHERE id = {qid.value}'
-        settings.cursor.execute(q1)
-        agenda = settings.cursor.fetchone()
-        qfecha.value = agenda[1].strftime("%d/%m/%Y")
-        qevento_id.value = agenda[2]
-        settings.ddevento.value = int(qevento_id.value)
-        qorador_id.value = agenda[3]
-        settings.ddpersona.value = (qorador_id.value)
-        q1 = f'SELECT A.id, C.nombre, CONCAT(B.apellido, ", ", B.nombre), D.nombre FROM bosquetaoista_cursante A, bosquetaoista_persona B, bosquetaoista_tipocursante C, bosquetaoista_casa D WHERE A.agenda_id = {qid.value} and B.id = A.persona_id AND C.id = A.tipocursante_id AND D.id = B.casa_practica_id UNION SELECT B.id, "??", CONCAT(A.apellido, ", ", A.nombre), B.nombre FROM bosquetaoista_persona A, bosquetaoista_casa B WHERE B.id = A.casa_practica_id AND A.estado_id = 1 AND A.id not in (select persona_id from bosquetaoista_cursante where agenda_id = {qid.value}) ORDER BY 2 DESC, 3 ASC'
-        settings.cursor.execute(q1)
-        cursantes = settings.cursor.fetchall()
     except:
-        qid.value = 0
-        qfecha.value = ''
-        settings.ddevento.value = 0
-        settings.ddpersona.value = 0
-        cursantes = []
+        pass
+    q1 = f'SELECT id, fecha, evento_id, orador_id FROM bosquetaoista_agenda WHERE id = {qid.value}'
+    settings.cursor.execute(q1)
+    agenda = settings.cursor.fetchone()
+    qfecha.value = agenda[1].strftime("%d/%m/%Y")
+    qevento_id.value = agenda[2]
+    settings.ddevento.value = int(qevento_id.value)
+    qorador_id.value = agenda[3]
+    settings.ddpersona.value = (qorador_id.value)
+    q1 = f'SELECT A.id, C.nombre, B.id, CONCAT(B.apellido, ", ", B.nombre), D.nombre FROM bosquetaoista_cursante A, bosquetaoista_persona B, bosquetaoista_tipocursante C, bosquetaoista_casa D WHERE A.agenda_id = {qid.value} and B.id = A.persona_id AND C.id = A.tipocursante_id AND D.id = B.casa_practica_id UNION SELECT A.id, "??", A.id, CONCAT(A.apellido, ", ", A.nombre), B.nombre FROM bosquetaoista_persona A, bosquetaoista_casa B WHERE B.id = A.casa_practica_id AND A.estado_id = 1 AND A.id not in (select persona_id from bosquetaoista_cursante where agenda_id = {qid.value}) ORDER BY 2 DESC, 4 ASC'
+    settings.cursor.execute(q1)
+    cursantes = settings.cursor.fetchall()
     settings.contenido.content = ft.Column(
         [
+            ft.Divider(),
             ft.Column([
-                qid, qfecha, settings.ddevento, settings.ddpersona,
+                ft.Row([
+                    qid, qfecha, settings.ddevento
+                ]), 
+                settings.ddpersona,
                 ft.Row([btn_cancelar, btn_borrar, btn_grabar])
             ]),
             ft.Divider(),
@@ -52,15 +63,32 @@ def neomod_agenda(e):
                     ft.DataColumn(label="Estado"),
                     ft.DataColumn(label="Apellido y Nombre"),
                     ft.DataColumn(label="Casa de Práctica"),
+                    ft.DataColumn(label="Estado"),
                 ],
                 rows=[
                     ft.DataRow(
-                        on_select_change=lambda e: modificar_cursante(e),
+                        # on_select_change=lambda e: modificar_cursante(e),
                         cells=[
                             ft.DataCell(ft.Text(cursante[0]), visible=False),
                             ft.DataCell(ft.Text(cursante[1])),
                             ft.DataCell(ft.Text(cursante[2])),
-                            ft.DataCell(ft.Text( cursante[3]), show_edit_icon=True),
+                            ft.DataCell(ft.Text(cursante[3])),  #, show_edit_icon=True),
+                            ft.DataCell(
+                                content=ft.Row([
+                                    ft.IconButton(
+                                        icon=ft.Icons.CHECK, on_click=lambda e, cursante=cursante, agenda_id=qid.value, estado='Anotado': modificar_estado(e, cursante, agenda_id, estado)
+                                    ),
+                                    ft.IconButton(
+                                        icon=ft.Icons.THUMB_DOWN_ALT_OUTLINED, on_click=lambda e, cursante=cursante, agenda_id=qid.value: modificar_estado(e, cursante, agenda_id, 'No Finalizado')
+                                    ),
+                                    ft.IconButton(
+                                        icon=ft.Icons.THUMB_UP, on_click=lambda e, cursante=cursante, agenda_id=qid.value: modificar_estado(e, cursante, agenda_id, 'Finalizado')
+                                    ),
+                                    ft.IconButton(
+                                        icon=ft.Icons.DELETE, on_click=lambda e, cursante=cursante, agenda_id=qid.value: modificar_estado(e, cursante, agenda_id, "Borrar")
+                                    ),
+                                ])
+                            )
                         ]
                     ) for cursante in cursantes
                 ] 
@@ -85,7 +113,7 @@ def mostrar_agendas():
     settings.contenido.content = ft.Column(
     [
         ft.Row([
-            ft.Button(content="Nuevo Agenda", on_click=neomod_agenda, bgcolor=ft.Colors.BLUE, width=200),
+            ft.Button(content="Nuevo Agenda", on_click=mostrar_agenda, bgcolor=ft.Colors.BLUE, width=200),
         ]),
         ft.DataTable(
             columns=[
@@ -96,7 +124,7 @@ def mostrar_agendas():
             ],
             rows=[
                 ft.DataRow(
-					on_select_change=lambda e: neomod_agenda(e),
+					on_select_change=lambda e: mostrar_agenda(e),
                     cells=[
                         ft.DataCell(ft.Text(agenda[0]), visible=False),
                         ft.DataCell(ft.Text(agenda[1])),

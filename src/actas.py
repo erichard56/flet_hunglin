@@ -49,8 +49,8 @@ def buscar_actas():
                 ) for acta in actas
             ]
         ) 
-    ]
-    )
+    ], scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
+
 
 def mostrar_actas():
     q1 = f'SELECT id, nro_acta, titulo, claves FROM bosquetaoista_acta WHERE '
@@ -61,6 +61,7 @@ def mostrar_actas():
     q1 += f' 1 = 1 ORDER BY nro_acta'
     settings.cursor.execute(q1)
     actas = settings.cursor.fetchall()
+    print(settings.log_is_superuser)
     settings.contenido.content = ft.Column(
     [
         ft.DataTable(

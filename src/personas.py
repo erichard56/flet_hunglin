@@ -466,6 +466,7 @@ def mostrar_personas():
             q1 += f' AND (A.nombre like "%{qbuscar.value}%" OR A.apellido like "%{qbuscar.value}%")'
         q1 += f' ORDER BY orden'
     else:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
         return
     settings.cursor.execute(q1)
     personas = settings.cursor.fetchall()
@@ -506,8 +507,8 @@ def mostrar_personas():
                 ) for persona in personas
             ]
         ) 
-    ],
-    scroll=ft.ScrollMode.AUTO) if settings.log_usuario.value != '' else ft.Text(f"Debe Ingresar primero")
+    ], scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
+
 
 settings.ddestadoTodos.on_select = mostrar_personas
 settings.ddgradoTodos.on_select = mostrar_personas

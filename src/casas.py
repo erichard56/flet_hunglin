@@ -45,7 +45,6 @@ def mostrar_casas():
         for resp in respos:
             responsables.append(resp[0])
         casas.append([casa[0], casa[1], casa[2], ' // '.join(responsables), ' / '.join([str(activos[0]), str(noactivos[0]), str(fallecidos[0])])])
-            
     settings.contenido.content = ft.Column(
     [
         ft.Row([

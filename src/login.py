@@ -11,10 +11,15 @@ def mostrar_ingresar(e=None):
     settings.log_password.value = ''
     settings.contenido.content = ft.Column(
         [
-            ft.Row(
-                [settings.log_usuario, settings.log_password, btn_ingresar], 
-                scroll=ft.ScrollMode.AUTO
-            )
+            ft.Column(
+            [
+                ft.Divider(),
+                ft.Image(src='bosquetaoista/EscuelaTaoistaHungLin.jpg'),
+                ft.Divider(),
+                ft.Row([
+                    settings.log_usuario, settings.log_password, btn_ingresar
+                ])
+            ]), 
         ]
     )
 
