@@ -60,6 +60,7 @@ def borrar_folio(e):
         os.remove(arch)
     mostrar_acta(qacta_id.value)
 
+
 def mostrar_actas():
     q1 = f'SELECT id, nro_acta, titulo, claves FROM bosquetaoista_acta WHERE '
     if (qbusqueda.value):
@@ -114,7 +115,7 @@ def mostrar_acta(e):
     try:
         qacta_id.value = e.control.cells[0].content.value
     except:
-        pass
+        qacta_id.value = e
     q1 = f'SELECT A.id, B.color, A.nro_acta, A.titulo, A.claves FROM bosquetaoista_acta A, bosquetaoista_libro B WHERE B.id = A.libro_id AND A.id = {qacta_id.value} ORDER BY A.nro_acta'
     settings.cursor.execute(q1)
     acta = settings.cursor.fetchone()

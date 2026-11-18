@@ -95,7 +95,7 @@ def borrar_extra(e):
     q1 = f'DELETE FROM bosquetaoista_personaextra WHERE id = {qextra_id.value}'
     settings.cursor.execute(q1)
     settings.mydb.commit()
-    neomod_persona()
+    modificar_persona(qid.value)
 
 def grabar_extra():
     if (int(qextra_id.value) == 0):
@@ -104,7 +104,7 @@ def grabar_extra():
         q1 = f'UPDATE bosquetaoista_personaextra SET comentario = "{qextra_comentario.value}" WHERE id = {qextra_id.value}'
     settings.cursor.execute(q1)
     settings.mydb.commit()
-    neomod_persona()
+    modificar_persona(qid.value)
 
 def modificar_cap(e):
     q1 = f'SELECT tipocursante_id FROM bosquetaoista_cursante WHERE id = {e.control.cells[0].content.value}'
@@ -120,7 +120,7 @@ def modificar_cap(e):
     q1  = f'UPDATE bosquetaoista_cursante SET tipocursante_id = {nn} where id = {e.control.cells[0].content.value}'
     settings.cursor.execute(q1)
     settings.mydb.commit()
-    neomod_persona()
+    modificar_persona(None, qid.value)
 
 def grabar_persona():
     # Chequeo de datos necesarios
@@ -149,7 +149,7 @@ def grabar_persona():
         faltantes.append('Grado')
     if (len(faltantes) > 0):
         settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Faltantes: ' + ', '.join(faltantes))))
-        neomod_persona(True)
+        modificar_persona(qid.value)
     else:
         pass
 
@@ -184,10 +184,18 @@ def grabar_persona():
     settings.mydb.commit()
     mostrar_personas()
 
+def nueva_persona(e):
+    neomod_persona(0)
 
-def neomod_persona(e):
-    try:
-        q1 = f'SELECT id, orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff FROM bosquetaoista_persona WHERE id = {e.control.cells[0].content.value}'
+def modificar_persona(e, id):
+    neomod_persona(id)
+
+def modificar_persona_btn(e):
+    neomod_persona(e.control.cells[0].content.value)
+
+def neomod_persona(id):
+    if (int(id) > 0):
+        q1 = f'SELECT id, orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff FROM bosquetaoista_persona WHERE id = {id}'
         settings.cursor.execute(q1)
         persona = settings.cursor.fetchone()
         qid.value = persona[0]
@@ -235,7 +243,7 @@ def neomod_persona(e):
         settings.ddSuper.value = qis_superuser.value if type(qis_superuser.value) == int else 0
         qis_staff.value = int(persona[23])
         settings.ddStaff.value = qis_staff.value if type(qis_staff.value) == int else 0
-    except:
+    else:
         qid.value = 0
         qorden.value = 0
         qnombre.value = ''
@@ -385,7 +393,7 @@ def neomod_persona(e):
         ft.Divider(),
         ft.Row([
             ft.Text('EXTRAS', size=24),
-            btn_nuevo_extra,
+            btn_nuevo_extra if qid.value != 0 else ft.Text(''),
         ]),
         ft.DataTable(
             columns=[
@@ -407,7 +415,6 @@ def neomod_persona(e):
         ft.Divider(),
         ft.Row([
             ft.Text('CURSOS/ACTIVIDADES/PRACTICAS', size=24),
-            btn_nueva_cap,
         ]),
         ft.DataTable(
             columns=[
@@ -473,7 +480,7 @@ def mostrar_personas():
     settings.contenido.content = ft.Column(
     [
         ft.Row([
-            ft.Button(content="Nueva Persona", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180),
+            ft.Button(content="Nueva Persona", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180),
         ]),
         ft.Row([
             qbuscar,
@@ -494,7 +501,7 @@ def mostrar_personas():
             ],
             rows=[
                 ftd.DataRow2(
-					on_select_change=lambda e: neomod_persona(e),
+					on_select_change=lambda e, id=int(persona[0]): modificar_persona(e, id),
                     cells=[
                         ft.DataCell(ft.Text(persona[0]), visible=False),
                         ft.DataCell(ft.Text(persona[1])),
@@ -516,14 +523,11 @@ settings.ddcasaTodos.on_select = mostrar_personas
 
 qbuscar = ft.TextField(label="Buscar", width=200, on_submit=mostrar_personas)
 btn_volver = ft.Button(content="Volver", on_click=mostrar_personas, bgcolor=ft.Colors.BLUE, width=180)
-btn_nueva_persona = ft.Button(content="Nueva Persona", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_nueva_persona = ft.Button(content="Nueva Persona", on_click=nueva_persona, bgcolor=ft.Colors.BLUE, width=180)
 btn_grabar_persona = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
-
-btn_nueva_cap = ft.Button(content="Nueva Actividad", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
-btn_grabar_cap = ft.Button(content="Grabar", on_click=grabar_persona, bgcolor=ft.Colors.BLUE, width=180)
 
 btn_nuevo_extra = ft.Button(content="Nuevo Extra", on_click=neomod_extra, bgcolor=ft.Colors.BLUE, width=180)
 btn_grabar_extra = ft.Button(content="Grabar", on_click=grabar_extra, bgcolor=ft.Colors.BLUE, width=180)
-btn_volver_extra = ft.Button(content="Volver", on_click=neomod_persona, bgcolor=ft.Colors.BLUE, width=180)
+btn_volver_extra = ft.Button(content="Volver", on_click=modificar_persona_btn, bgcolor=ft.Colors.BLUE, width=180)
 btn_borrar_extra = ft.Button(content="Borrar", on_click=borrar_extra, bgcolor=ft.Colors.RED, width=180)
 

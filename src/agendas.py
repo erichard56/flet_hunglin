@@ -28,24 +28,40 @@ def modificar_estado(e, cursante, agenda_id, estado):
             q1 = f'UPDATE bosquetaoista_cursante SET tipocursante_id = {tipocursante_id[0]} WHERE id = {cursante[0]}'
         settings.cursor.execute(q1)
         settings.mydb.commit()
-    mostrar_agenda(e)
+    mostrar_agenda(qid.value)
 
-def mostrar_agenda(e):
-    try:
-        qid.value = e.control.cells[0].content.value
-    except:
-        pass
-    q1 = f'SELECT id, fecha, evento_id, orador_id FROM bosquetaoista_agenda WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    agenda = settings.cursor.fetchone()
-    qfecha.value = agenda[1].strftime("%d/%m/%Y")
-    qevento_id.value = agenda[2]
-    settings.ddevento.value = int(qevento_id.value)
-    qorador_id.value = agenda[3]
-    settings.ddpersona.value = (qorador_id.value)
-    q1 = f'SELECT A.id, C.nombre, B.id, CONCAT(B.apellido, ", ", B.nombre), D.nombre FROM bosquetaoista_cursante A, bosquetaoista_persona B, bosquetaoista_tipocursante C, bosquetaoista_casa D WHERE A.agenda_id = {qid.value} and B.id = A.persona_id AND C.id = A.tipocursante_id AND D.id = B.casa_practica_id UNION SELECT A.id, "??", A.id, CONCAT(A.apellido, ", ", A.nombre), B.nombre FROM bosquetaoista_persona A, bosquetaoista_casa B WHERE B.id = A.casa_practica_id AND A.estado_id = 1 AND A.id not in (select persona_id from bosquetaoista_cursante where agenda_id = {qid.value}) ORDER BY 2 DESC, 4 ASC'
-    settings.cursor.execute(q1)
-    cursantes = settings.cursor.fetchall()
+def nueva_agenda(e):
+    mostrar_agenda(0)
+
+def modificar_agenda(e, id):
+    print(f'modificar agenda id {type(id)}-{id}-')
+    mostrar_agenda(id)
+
+def mostrar_agenda(id):
+    if (int(id) != 0):
+        q1 = f'SELECT id, fecha, evento_id, orador_id FROM bosquetaoista_agenda WHERE id = {id}'
+        print(q1)
+        settings.cursor.execute(q1)
+        agenda = settings.cursor.fetchone()
+        print('agenda ', agenda, qfecha.value, qevento_id.value)    #, qorador_id.value)
+        qid.value = agenda[0]
+        qfecha.value = agenda[1].strftime("%d/%m/%Y")
+        qevento_id.value = agenda[2]
+        settings.ddevento.value = int(qevento_id.value)
+#        qorador_id.value = int(agenda[3])
+        settings.ddpersona.value = int(agenda[3])
+        q1 = f'SELECT A.id, C.nombre, B.id, CONCAT(B.apellido, ", ", B.nombre), D.nombre FROM bosquetaoista_cursante A, bosquetaoista_persona B, bosquetaoista_tipocursante C, bosquetaoista_casa D WHERE A.agenda_id = {qid.value} and B.id = A.persona_id AND C.id = A.tipocursante_id AND D.id = B.casa_practica_id UNION SELECT A.id, "??", A.id, CONCAT(A.apellido, ", ", A.nombre), B.nombre FROM bosquetaoista_persona A, bosquetaoista_casa B WHERE B.id = A.casa_practica_id AND A.estado_id = 1 AND A.id not in (select persona_id from bosquetaoista_cursante where agenda_id = {qid.value}) ORDER BY 2 DESC, 4 ASC'
+        print(q1)
+        settings.cursor.execute(q1)
+        cursantes = settings.cursor.fetchall()
+    else:
+        qid.value = 0
+        qfecha.value = None
+        qevento_id.value = 0
+        qorador_id = 0
+        settings.ddevento.value = None
+        settings.ddpersona.value = None
+        cursantes = []
     settings.contenido.content = ft.Column(
         [
             ft.Divider(),
@@ -67,12 +83,11 @@ def mostrar_agenda(e):
                 ],
                 rows=[
                     ft.DataRow(
-                        # on_select_change=lambda e: modificar_cursante(e),
                         cells=[
                             ft.DataCell(ft.Text(cursante[0]), visible=False),
                             ft.DataCell(ft.Text(cursante[1])),
                             ft.DataCell(ft.Text(cursante[2])),
-                            ft.DataCell(ft.Text(cursante[3])),  #, show_edit_icon=True),
+                            ft.DataCell(ft.Text(cursante[3])),
                             ft.DataCell(
                                 content=ft.Row([
                                     ft.IconButton(
@@ -102,6 +117,7 @@ def grabar_agenda():
         q1 = f'INSERT INTO bosquetaoista_agenda (fecha, evento_id, orador_id) VALUES ("{xfecha}", "{settings.ddevento.value}", {settings.ddpersona.value})'
     else:
         q1 = f'UPDATE bosquetaoista_agenda SET fecha = "{xfecha}", evento_id = "{settings.ddevento.value}", orador_id = {settings.ddpersona.value} WHERE id = {qid.value}'
+    print(q1)
     settings.cursor.execute(q1)
     settings.mydb.commit()
     mostrar_agendas()
@@ -113,7 +129,7 @@ def mostrar_agendas():
     settings.contenido.content = ft.Column(
     [
         ft.Row([
-            ft.Button(content="Nuevo Agenda", on_click=mostrar_agenda, bgcolor=ft.Colors.BLUE, width=200),
+            ft.Button(content="Nueva Agenda", on_click=nueva_agenda, bgcolor=ft.Colors.BLUE, width=200),
         ]),
         ft.DataTable(
             columns=[
@@ -124,7 +140,7 @@ def mostrar_agendas():
             ],
             rows=[
                 ft.DataRow(
-					on_select_change=lambda e: mostrar_agenda(e),
+					on_select_change=lambda e, id=int(agenda[0]): modificar_agenda(e, id),
                     cells=[
                         ft.DataCell(ft.Text(agenda[0]), visible=False),
                         ft.DataCell(ft.Text(agenda[1])),
