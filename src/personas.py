@@ -120,7 +120,7 @@ def modificar_cap(e):
     q1  = f'UPDATE bosquetaoista_cursante SET tipocursante_id = {nn} where id = {e.control.cells[0].content.value}'
     settings.cursor.execute(q1)
     settings.mydb.commit()
-    modificar_persona(None, qid.value)
+    neomod_persona(qid.value)
 
 def grabar_persona():
     # Chequeo de datos necesarios
@@ -149,7 +149,7 @@ def grabar_persona():
         faltantes.append('Grado')
     if (len(faltantes) > 0):
         settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Faltantes: ' + ', '.join(faltantes))))
-        modificar_persona(qid.value)
+        neomod_persona(int(qid.value))
     else:
         pass
 
@@ -159,13 +159,13 @@ def grabar_persona():
         nuevoorden = int(settings.cursor.fetchone()[0]) + 1
         q1 = f'INSERT INTO bosquetaoista_persona (orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff) VALUES ({nuevoorden}, "{qnombre.value}", "{qapellido.value}", "{qusuario.value}", "{qdireccion.value}", "{qlocalidad.value}", "{qcodigo_postal.value}", "{qemail.value}", '
         qfechanacimiento.value = settings.convert_fecha(qfechanacimiento.value)
-        q1 += f'"{qfechanacimiento.value}", ' if qfechanacimiento is not None else f'Null, '
+        q1 += f'"{qfechanacimiento.value}", ' if qfechanacimiento.value is not None else f'Null, '
         qfechaingreso.value = settings.convert_fecha(qfechaingreso.value)
         q1 += f'"{qfechaingreso.value}", ' if qfechaingreso.value is not None else  f'Null, '
         qfechaegreso.value = settings.convert_fecha(qfechaegreso.value)
         q1 += f'"{qfechaegreso.value}", ' if qfechaegreso.value is not None else f'Null, '
         q1 += f'"{qcelular.value}", {qnrodoc.value}, {settings.ddcasapractica.value}, {settings.ddgrado.value}, '
-        q1 += f'{settings.ddresponsable_casa.value}, ' if int(settings.ddresponsable_casa.value) > 0 else f'Null, '
+        q1 += f'{settings.ddresponsable_casa.value}, ' if int(settings.ddresponsablecasa.value) > 0 else f'Null, '
         q1 += f'{settings.ddtipodoc.value}, {settings.ddestado.value}, "{qfoto.value}", "{qcertificado.value}", "{qclave.value}", {settings.ddSuper.value}, {settings.ddStaff.value})'
     else:
         q1 = f'UPDATE bosquetaoista_persona SET orden = {qorden.value}, nombre = "{qnombre.value}", apellido = "{qapellido.value}", usuario = "{qusuario.value}", direccion  = "{qdireccion.value}", localidad = "{qlocalidad.value}", codigo_postal = "{qcodigo_postal.value}",  email = "{qemail.value}", '

@@ -35,7 +35,13 @@ state = State()
 
 def convert_fecha(fecha):
     if (fecha):
-        f = fecha.split('/')
+        if ('/' in fecha):
+            f = fecha.split('/')
+        elif ('.' in fecha):
+            f = fecha.split('.')
+        else:
+            return (None)
+
         if (len(f) == 3):
             dia = int(f[0])
             mes = int(f[1])
