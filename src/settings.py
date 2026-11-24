@@ -23,6 +23,9 @@ mydb = mysql.connector.connect(
 # )
 cursor = mydb.cursor(buffered=True)
 
+IS_SUPER = 1
+IS_STAFF = 2
+IS_LIBROS = 4
 
 @dataclass
 class State:
@@ -39,6 +42,8 @@ def convert_fecha(fecha):
             f = fecha.split('/')
         elif ('.' in fecha):
             f = fecha.split('.')
+        elif ('-' in fecha):
+            f = fecha.split('-')
         else:
             return (None)
 
@@ -60,8 +65,7 @@ def convert_fecha(fecha):
 log_usuario = ft.TextField(label="Usuario", width=200, autofocus=True)
 log_password = ft.TextField(label="Clave", password=True, can_reveal_password=True, width=200)
 log_id = ft.TextField(label="id_usuario")
-log_is_superuser: int = 0
-log_is_staff: int = 0
+log_privs: int = 0
 
 ruta = os.getcwd()
 ruta = '/'.join([ruta[:ruta.find('.flet')], 'src/assets/Images/libros/'])
@@ -75,24 +79,6 @@ contenido = ft.Container(
 
 
 # Definiciones de DropDown
-ddSuper = ft.Dropdown(
-    label='Superuser',
-    value=0,
-    options=[
-        ft.DropdownOption(key=1, text='Si'),
-        ft.DropdownOption(key=0, text='No'),
-    ]
-)
-
-ddStaff = ft.Dropdown(
-    label='Staff',
-    value=0,
-    options=[
-        ft.DropdownOption(key=1, text='Si'),
-        ft.DropdownOption(key=0, text='No'),
-    ]
-)
-
 ddestado = ft.Dropdown(
     value=1,
     options=[],

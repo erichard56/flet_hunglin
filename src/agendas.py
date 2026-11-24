@@ -151,7 +151,7 @@ def mostrar_agendas():
             ]
         ) 
     ],
-    scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
+    scroll=ft.ScrollMode.AUTO) if int(settings.log_privs) & settings.IS_SUPER == True else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 btn_borrar = ft.Button(content="Borrar", on_click=borrar_agenda, bgcolor=ft.Colors.RED, width=200)
 btn_volver = ft.Button(content="Volver", on_click=mostrar_agendas, bgcolor=ft.Colors.BLUE, width=200)

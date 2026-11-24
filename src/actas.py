@@ -51,7 +51,7 @@ def buscar_actas():
                 ) for acta in actas
             ]
         ) 
-    ], scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
+    ], scroll=ft.ScrollMode.AUTO) if int(settings.log_privs) & settings.IS_SUPER == True else fsettings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 def borrar_folio(e):
     file = qfolio.value.split('/')
@@ -92,7 +92,7 @@ def mostrar_actas():
             ]
         ) 
     ],
-    scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
+    scroll=ft.ScrollMode.AUTO) if int(settings.log_privs) & settings.IS_SUPER == True else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 btn_borrar_folio = ft.Button(content="Borrar Folio", on_click=borrar_folio, bgcolor=ft.Colors.RED, width=200)
 

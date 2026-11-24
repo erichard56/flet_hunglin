@@ -77,7 +77,7 @@ def mostrar_libros():
             ]
         ), 
     ],
-    scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
+    scroll=ft.ScrollMode.AUTO) if int(settings.log_privs) & settings.IS_LIBROS == True else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 def nuevo_libro(e):
     qid.value = 0

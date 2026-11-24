@@ -30,8 +30,7 @@ qfoto = ft.TextField(label="", width=200)
 qcertificado = ft.TextField(label="", width=200)
 qclave = ft.TextField(label="", width=200, password=True, can_reveal_password=True)
 qverif = ft.TextField(label="", width=200, password=True, can_reveal_password=True)
-qis_superuser = ft.TextField(label="", width=200)
-qis_staff = ft.TextField(label="", width=200)
+qprivs = ft.TextField(label="", width=200)
 
 # funciones necesarias para cargar las fotos y los certificados
 async def handle_foto_pick(e: ft.Event[ft.Button]):
@@ -94,17 +93,26 @@ def grabar_persona():
         faltantes.append('Casa de Práctica')
     if (settings.ddgrado.value == 0):
         faltantes.append('Grado')
+    if (len(qclave.value) > 0):
+        if (qclave.value != qverif.value):
+            faltantes.append('Falla Verificación')
+
+    print(faltantes)
     if (len(faltantes) > 0):
         settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Faltantes: ' + ', '.join(faltantes))))
         neomod_persona(int(qid.value))
     else:
         pass
 
+    qprivs.value = 0
+    qprivs.value += settings.IS_SUPER if qsuper.value == True else 0
+    qprivs.value += settings.IS_STAFF if qstaff.value == True else 0
+    qprivs.value += settings.IS_LIBROS if qlibro.value == True else 0 
     if (qid.value == 0):
         q1 = f'SELECT MAX(orden) FROM bosquetaoista_persona'
         settings.cursor.execute(q1)
         nuevoorden = int(settings.cursor.fetchone()[0]) + 1
-        q1 = f'INSERT INTO bosquetaoista_persona (orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff) VALUES ({nuevoorden}, "{qnombre.value}", "{qapellido.value}", "{qusuario.value}", "{qdireccion.value}", "{qlocalidad.value}", "{qcodigo_postal.value}", "{qemail.value}", '
+        q1 = f'INSERT INTO bosquetaoista_persona (orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, privs) VALUES ({nuevoorden}, "{qnombre.value}", "{qapellido.value}", "{qusuario.value}", "{qdireccion.value}", "{qlocalidad.value}", "{qcodigo_postal.value}", "{qemail.value}", '
         qfechanacimiento.value = settings.convert_fecha(qfechanacimiento.value)
         q1 += f'"{qfechanacimiento.value}", ' if qfechanacimiento.value is not None else f'Null, '
         qfechaingreso.value = settings.convert_fecha(qfechaingreso.value)
@@ -113,7 +121,7 @@ def grabar_persona():
         q1 += f'"{qfechaegreso.value}", ' if qfechaegreso.value is not None else f'Null, '
         q1 += f'"{qcelular.value}", {qnrodoc.value}, {settings.ddcasapractica.value}, {settings.ddgrado.value}, '
         q1 += f'{settings.ddresponsable_casa.value}, ' if int(settings.ddresponsablecasa.value) > 0 else f'Null, '
-        q1 += f'{settings.ddtipodoc.value}, {settings.ddestado.value}, "{qfoto.value}", "{qcertificado.value}", "{qclave.value}", {settings.ddSuper.value}, {settings.ddStaff.value})'
+        q1 += f'{settings.ddtipodoc.value}, {settings.ddestado.value}, "{qfoto.value}", "{qcertificado.value}", "{qclave.value}", {qprivs.value})'
     else:
         q1 = f'UPDATE bosquetaoista_persona SET orden = {qorden.value}, nombre = "{qnombre.value}", apellido = "{qapellido.value}", usuario = "{qusuario.value}", direccion  = "{qdireccion.value}", localidad = "{qlocalidad.value}", codigo_postal = "{qcodigo_postal.value}",  email = "{qemail.value}", '
         qfechanacimiento.value = settings.convert_fecha(qfechanacimiento.value)
@@ -126,7 +134,7 @@ def grabar_persona():
         if (qclave.value is not None and qclave.value == qverif.value):
             clave2 = hashlib.md5(qclave.value.encode()).hexdigest()
             q1 += f'clave = "{clave2}", '
-        q1 += f'is_superuser = {settings.ddSuper.value}, is_staff = {settings.ddStaff.value} WHERE id = {qid.value}'
+        q1 += f'privs = {qprivs.value} WHERE id = {qid.value}'
     settings.cursor.execute(q1)
     settings.mydb.commit()
     mostrar_personas()
@@ -140,9 +148,13 @@ def modificar_persona(e, id):
 def modificar_persona_btn(e):
     neomod_persona(e.control.cells[0].content.value)
 
+qsuper = ft.Checkbox(label='Super')
+qstaff = ft.Checkbox(label='Staff')
+qlibro = ft.Checkbox(label='Libros')
+
 def neomod_persona(id):
     if (int(id) > 0):
-        q1 = f'SELECT id, orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, is_superuser, is_staff FROM bosquetaoista_persona WHERE id = {id}'
+        q1 = f'SELECT id, orden, nombre, apellido, usuario, direccion, localidad, codigo_postal, email, fechanacimiento, fechaingreso, fechaegreso, celular, nrodoc, casa_practica_id, grado_id, responsable_casa_id, tipodoc_id, estado_id, foto, certificado, clave, privs FROM bosquetaoista_persona WHERE id = {id}'
         settings.cursor.execute(q1)
         persona = settings.cursor.fetchone()
         qid.value = persona[0]
@@ -186,10 +198,8 @@ def neomod_persona(id):
             qcertificado.value = 'bosquetaoista/nocert.jpg'
         qclave.value = ''
         qverif.value = ''
-        qis_superuser.value = int(persona[22])
-        settings.ddSuper.value = qis_superuser.value if type(qis_superuser.value) == int else 0
-        qis_staff.value = int(persona[23])
-        settings.ddStaff.value = qis_staff.value if type(qis_staff.value) == int else 0
+        qprivs.value = persona[22]
+
     else:
         qid.value = 0
         qorden.value = 0
@@ -219,10 +229,16 @@ def neomod_persona(id):
         qcertificado.value = 'bosquetaoista/nocert.jpg'
         qclave.value = ''
         qverif.value = ''
-        qis_superuser.value = 0
-        settings.ddSuper.value = 0
-        qis_staff.value = 0
-        settings.ddStaff.value = 0
+        qprivs.value = 0
+
+    qsuper.value = True if qprivs.value & settings.IS_SUPER else False
+    qstaff.value = True if qprivs.value & settings.IS_STAFF else False
+    qlibro.value = True if qprivs.value & settings.IS_LIBROS else False
+
+    qsuper.disabled = False if settings.log_privs & settings.IS_SUPER else True
+    qstaff.disabled = False if settings.log_privs & settings.IS_SUPER else True
+    qlibro.disabled = False if settings.log_privs & settings.IS_SUPER else True
+
 
     settings.contenido.content = ft.Column([
         ft.Row([
@@ -314,28 +330,31 @@ def neomod_persona(id):
                     ),
                     ft.DataCell(ft.Text(qcertificado.value)),
                 ]),
-                ft.DataRow(cells=[
+                ft.DataRow(
+                    cells=[
                     ft.DataCell(ft.Text('Usuario:')),
-                    ft.DataCell(qusuario) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text(qusuario.value)),
-                    ft.DataCell(settings.ddSuper) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('Superuser ' + str(settings.ddSuper.value))),
-                    ft.DataCell(settings.ddStaff) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('Staff ' +  str(settings.ddStaff.value))),
+                    ft.DataCell(qusuario) if settings.log_privs & settings.IS_SUPER == settings.IS_SUPER else ft.DataCell(ft.Text(qusuario.value)),
+
+                    ft.DataCell(ft.Text('Privilegios')),
+                    ft.DataCell(ft.Row([
+                        qsuper, qstaff, qlibro
+                    ]),
+                    )
                 ]),
                 ft.DataRow(cells=[
                     ft.DataCell(ft.Text('Clave:')),
-                    ft.DataCell(qclave) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('')),
+                    ft.DataCell(qclave) if int(settings.log_privs) & settings.IS_SUPER == True else ft.DataCell(ft.Text('')),
                     ft.DataCell(ft.Text('Verificacion:')) ,
-                    ft.DataCell(qverif) if settings.log_is_superuser == 1 else ft.DataCell(ft.Text('')),
+                    ft.DataCell(qverif) if int(settings.log_privs) & settings.IS_SUPER == True else ft.DataCell(ft.Text('')),
                 ]),
             ]
         ),
-        ft.Divider(),
-        ft.Divider(),
         ft.Divider(),
     ], scroll = ft.ScrollMode.AUTO
     ) 
 
 def mostrar_personas():
-    if (settings.log_is_superuser == 1):
+    if (int(settings.log_privs) & settings.IS_SUPER == settings.IS_SUPER):
         q1 = f'SELECT A.id, A.orden, B.nombre, CONCAT("Images/", A.foto), CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
         if (int(settings.ddestadoTodos.value) > 0):
             q1 += f' AND A.estado_id = {settings.ddestadoTodos.value}'
@@ -346,7 +365,7 @@ def mostrar_personas():
         if (len(qbuscar.value) > 0):
             q1 += f' AND (A.nombre like "%{qbuscar.value}%" OR A.apellido like "%{qbuscar.value}%")'
         q1 += f' ORDER BY orden'
-    elif (settings.log_is_staff == 1):
+    elif (int(settings.log_privs) & settings.IS_STAFF == settings.IS_STAFF):
         if (len(qbuscar.value) == 0):
             q1 = f'SELECT A.id, A.orden, B.nombre, CONCAT("Images/", A.foto), CONCAT(A.apellido, ", ", A.nombre), C.nombre, D.nombre FROM bosquetaoista_persona A, bosquetaoista_tipoestado B, bosquetaoista_grado C, bosquetaoista_casa D WHERE A.id = {settings.log_id.value} AND B.id = A.estado_id and C.id = A.grado_id and D.id = A.casa_practica_id'
             q1 += f' UNION'
@@ -367,6 +386,7 @@ def mostrar_personas():
         return
     settings.cursor.execute(q1)
     personas = settings.cursor.fetchall()
+
     settings.contenido.content = ft.Column(
     [
         ft.Row([
@@ -404,8 +424,7 @@ def mostrar_personas():
                 ) for persona in personas
             ]
         ) 
-    ], scroll=ft.ScrollMode.AUTO) if settings.log_is_superuser == 1 else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
-
+    ], scroll=ft.ScrollMode.AUTO)
 
 settings.ddestadoTodos.on_select = mostrar_personas
 settings.ddgradoTodos.on_select = mostrar_personas

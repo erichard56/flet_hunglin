@@ -63,7 +63,7 @@ def main(page: ft.page):
     def mostrar_salir(e=None):
         settings.log_usuario.value = ''
         settings.log_password.value = ''
-        settings.log_is_superuser = 0
+        settings.log_privs = 0
         login.mostrar_ingresar()
 
     # Menú lateral
