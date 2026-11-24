@@ -141,9 +141,12 @@ def neomod_libro():
     )
 
 def borrar_libro(e):
-    q1 = f'DELETE FROM bosquetaoista_libro WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    settings.mydb.commit()
+    try:
+        q1 = f'DELETE FROM bosquetaoista_libro WHERE id = {qid.value}'
+        settings.cursor.execute(q1)
+        settings.mydb.commit()
+    except:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Libro')))
     mostrar_libros()
 
 def grabar_libro():

@@ -64,8 +64,11 @@ def neomod_tipoevento(e):
 
 def borrar_tipoevento(e):
     q1 = f'DELETE FROM bosquetaoista_tipoevento WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    settings.mydb.commit()
+	try:
+		settings.cursor.execute(q1)
+		settings.mydb.commit()
+    except:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Tipo de Evento')))
     mostrar_tipoeventos()
 
 def grabar_tipoevento():

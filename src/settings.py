@@ -37,6 +37,7 @@ state = State()
 
 
 def convert_fecha(fecha):
+    print(type(fecha), fecha)
     if (fecha):
         if ('/' in fecha):
             f = fecha.split('/')

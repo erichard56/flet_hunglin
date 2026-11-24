@@ -19,8 +19,11 @@ qfecha = ft.TextField(label="Fecha Evento", width=200)
 
 def borrar_evento(e):
     q1 = f'DELETE FROM bosquetaoista_evento WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    settings.mydb.commit()
+    try:
+        settings.cursor.execute(q1)
+        settings.mydb.commit()
+    except:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Evento')))
     mostrar_eventos()
 
 

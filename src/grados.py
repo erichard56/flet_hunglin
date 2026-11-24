@@ -91,8 +91,11 @@ def neomod_grado(e):
 
 def borrar_grado(e):
     q1 = f'DELETE FROM bosquetaoista_grado WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    settings.mydb.commit()
+    try:
+        settings.cursor.execute(q1)
+        settings.mydb.commit()
+    except:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Grado')))
     mostrar_grados()
 
 def grabar_grado():

@@ -30,8 +30,11 @@ def neomod_extra(e):
 
 def borrar_extra(e):
     q1 = f'DELETE FROM bosquetaoista_personaextra WHERE id = {qextra_id.value}'
-    settings.cursor.execute(q1)
-    settings.mydb.commit()
+    try:
+        settings.cursor.execute(q1)
+        settings.mydb.commit()
+    except:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Extra')))
     mostrar_extras(personas.qid.value)
 
 def grabar_extra():

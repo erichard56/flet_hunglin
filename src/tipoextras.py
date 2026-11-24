@@ -63,10 +63,13 @@ def neomod_tipoextra(e):
 	)
 
 def borrar_tipoextra(e):
-    q1 = f'DELETE FROM bosquetaoista_tipoextra WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    settings.mydb.commit()
-    mostrar_tipoextras()
+	q1 = f'DELETE FROM bosquetaoista_tipoextra WHERE id = {qid.value}'
+	try:
+		settings.cursor.execute(q1)
+		settings.mydb.commit()
+	except:
+		settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Tipo de Extra')))
+	mostrar_tipoextras()
 
 def grabar_tipoextra():
 	if (qid.value == 0):

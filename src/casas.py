@@ -81,8 +81,11 @@ qdireccion = ft.TextField(label="Nombre", width=500)
 
 def borrar_casa(e):
     q1 = f'DELETE FROM bosquetaoista_casa WHERE id = {qid.value}'
-    settings.cursor.execute(q1)
-    settings.mydb.commit()
+    try:
+        settings.cursor.execute(q1)
+        settings.mydb.commit()
+    except:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Casa')))
     mostrar_casas()
 
 def neomod_casa(e):

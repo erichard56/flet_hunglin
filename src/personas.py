@@ -95,9 +95,8 @@ def grabar_persona():
         faltantes.append('Grado')
     if (len(qclave.value) > 0):
         if (qclave.value != qverif.value):
-            faltantes.append('Falla Verificación')
+            faltantes.append('Falla Verificación de la Clave')
 
-    print(faltantes)
     if (len(faltantes) > 0):
         settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Faltantes: ' + ', '.join(faltantes))))
         neomod_persona(int(qid.value))
