@@ -7,7 +7,7 @@ import extras
 import settings
 
 qid = ft.TextField(label="id", width=200, visible=False)
-qorden = ft.TextField(label="", width=100)
+qorden = ft.TextField(label="", width=100, read_only=True)
 qnombre = ft.TextField(label="", width=300)
 qapellido = ft.TextField(label="", width=250)
 
@@ -348,7 +348,6 @@ def neomod_persona(id):
                 ]),
             ]
         ),
-        ft.Divider(),
     ], scroll = ft.ScrollMode.AUTO
     ) 
 

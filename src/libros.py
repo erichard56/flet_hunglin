@@ -77,7 +77,7 @@ def mostrar_libros():
             ]
         ), 
     ],
-    scroll=ft.ScrollMode.AUTO) if int(settings.log_privs) & settings.IS_LIBROS == True else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
+    scroll=ft.ScrollMode.AUTO) if int(settings.log_privs) & settings.IS_LIBROS == settings.IS_LIBROS else settings.state.pagina.show_dialog(ft.SnackBar(ft.Text("No tiene privilegios para acceder a esta opción")))
 
 def nuevo_libro(e):
     qid.value = 0
@@ -269,7 +269,13 @@ def neomod_acta(acta_id):
         ])
 
 def borrar_acta():
-    pass
+    q1 = f'DELETE FROM bosquetaoista_acta WHERE id = {qacta_id.value}'
+    try:
+        settings.cursor.execute(q1)
+        settings.mydb.commit()
+    except:
+        settings.state.pagina.show_dialog(ft.SnackBar(ft.Text('Error borrando Acta')))
+    neomod_libro()
 
 def grabar_acta():
     if (qacta_id.value == 0):
