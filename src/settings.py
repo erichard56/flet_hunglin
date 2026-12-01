@@ -1,13 +1,14 @@
 import flet as ft
 
 from dataclasses import dataclass, field
+from enum import Enum
 import datetime
 import mysql.connector
 import os
 
 os.environ["FLET_SECRET_KEY"] = "flet-hunglin"
 
-# database local
+#### database local
 mydb = mysql.connector.connect(
     host = '127.0.0.1',        #'45.227.160.222',
     user = 'root',
@@ -23,6 +24,7 @@ mydb = mysql.connector.connect(
 # )
 cursor = mydb.cursor(buffered=True)
 
+# Definicion de bits para los privilegios
 IS_SUPER = 1
 IS_STAFF = 2
 IS_LIBROS = 4
@@ -78,58 +80,70 @@ contenido = ft.Container(
     border_radius=10,
 )
 
-
-# Definiciones de DropDown
-ddestado = ft.Dropdown(
-    value=1,
-    options=[],
-)
-ddestadoTodos = ft.Dropdown(
-    label="Estados",
-    value=1,
-    options=[ft.DropdownOption(key=0, text='Todos')],
-)
-q1 = f'SELECT id, nombre FROM bosquetaoista_tipoestado ORDER BY nombre'
-cursor.execute(q1)
-estados = cursor.fetchall()
-for estado in estados:
-    ddestado.options.append(ft.DropdownOption(key=estado[0], text=estado[1]))
-    ddestadoTodos.options.append(ft.DropdownOption(key=estado[0], text=estado[1]))
-
+#### Definiciones de Dropdown ####
+#### CASAESTADO
+class CASAESTADO(Enum):
+    Activas = 1
+    No_Activas = 0
 ddcasaestado = ft.Dropdown(
-    value=1,
-    options=[
-        ft.DropdownOption(key=1, text='Activas'),
-        ft.DropdownOption(key=0, text='No Activas'),
-    ]
+    value=CASAESTADO.Activas.value,
+    options=[]
 )
 ddcasaestadoTodos = ft.Dropdown(
     label="Estados",
     value=1,
     options=[
-        ft.DropdownOption(key=2, text='Todas'),
-        ft.DropdownOption(key=1, text='Activas'),
-        ft.DropdownOption(key=0, text='No Activas'),
-    ],
+        ft.DropdownOption(key=2, text='Todas')
+    ]
 )
+for ce in CASAESTADO:
+    ddcasaestado.options.append(ft.DropdownOption(key=ce.value, text=ce.name))
+    ddcasaestadoTodos.options.append(ft.DropdownOption(key=ce.value, text=ce.name))
 
-
-ddgrado = ft.Dropdown(
-    value=1,
-    options=[],
+#### TIPOCURSANTE
+class TIPOCURSANTE(Enum):
+    Anotado = 1
+    Finalizado = 2
+    No_Finalizado = 3
+ddtipocursante = ft.Dropdown(
+    value = TIPOCURSANTE.Anotado.value,
+    options = []
 )
-ddgradoTodos = ft.Dropdown(
-    label="Grados",
-    value=0,
+for tc in TIPOCURSANTE:
+    ddtipocursante.options.append(ft.DropdownOption(key=tc.value, text=tc.name))
+
+#### TIPODOC
+class TIPODOC(Enum):
+    DNI = 1
+    CI = 2
+    PASAPORTE = 3
+
+ddtipodoc = ft.Dropdown(
+    value = TIPODOC.DNI.value,
+    options = []
+)
+for td in TIPODOC:
+    ddtipodoc.options.append(ft.DropdownOption(key=td.value, text=td.name))
+
+#### TIPOESTADO
+class TIPOESTADO(Enum):
+    Activo = 1
+    No_Activo = 2
+    Fallecido = 3
+ddestado = ft.Dropdown(
+    value = TIPOESTADO.Activo.value,
+    options = []
+)
+ddestadoTodos = ft.Dropdown(
+    label = "Estados",
+    value = TIPOESTADO.Activo.value,
     options=[ft.DropdownOption(key=0, text='Todos')],
 )
-q1 = f'SELECT id, nombre FROM bosquetaoista_grado ORDER BY nombre'
-cursor.execute(q1)
-grados = cursor.fetchall()
-for grado in grados:
-    ddgrado.options.append(ft.DropdownOption(key=grado[0], text=grado[1]))
-    ddgradoTodos.options.append(ft.DropdownOption(key=grado[0], text=grado[1]))
+for te in TIPOESTADO:
+    ddestado.options.append(ft.DropdownOption(key=te.value, text=te.name))
+    ddestadoTodos.options.append(ft.DropdownOption(key=te.value, text=te.name))
 
+#### CASAS
 ddcasa = ft.Dropdown(
     value=1,
     options=[]
@@ -163,53 +177,13 @@ casas = cursor.fetchall()
 for casa in casas:
     ddcasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
     ddcasaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
-    if (int(casa[2]) == 1):
+    if (int(casa[2]) == CASAESTADO.Activas.value):
         ddcasapractica.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
         ddresponsablecasa.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
     ddcasapracticaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
     ddresponsablecasaTodos.options.append(ft.DropdownOption(key=casa[0], text=casa[1]))
 
-ddtipodoc = ft.Dropdown(
-    value=1,
-    options=[],
-)
-q1 = f'SELECT id, nombre FROM bosquetaoista_tipodoc ORDER BY nombre'
-cursor.execute(q1)
-tipodocs = cursor.fetchall()
-for tipodoc in tipodocs:
-    ddtipodoc.options.append(ft.DropdownOption(key=tipodoc[0], text=tipodoc[1]))
-
-ddtipocursante = ft.Dropdown(
-    options=[],
-)
-q1 = f'SELECT id, nombre FROM bosquetaoista_tipocursante ORDER BY nombre'
-cursor.execute(q1)
-tipocursantes = cursor.fetchall()
-for tipocursante in tipocursantes:
-    ddtipocursante.options.append(ft.DropdownOption(key=tipocursante[0], text=tipocursante[1]))
-ddtipocursante.value = ddtipocursante.options[0].key
-
-ddtipoextra = ft.Dropdown(
-    options=[],
-)
-q1 = f'SELECT id, nombre FROM bosquetaoista_tipoextra ORDER BY nombre'
-cursor.execute(q1)
-tipoextras = cursor.fetchall()
-for tipoextra in tipoextras:
-    ddtipoextra.options.append(ft.DropdownOption(key=tipoextra[0], text=tipoextra[1]))
-ddtipoextra.value = ddtipoextra.options[0].key
-
-ddtipoevento = ft.Dropdown(
-    value=0,
-    options=[]
-)
-q1 = f'SELECT id, nombre FROM bosquetaoista_tipoevento ORDER BY nombre'
-cursor.execute(q1)
-tipoeventos = cursor.fetchall()
-for tipoevento in tipoeventos:
-    ddtipoevento.options.append(ft.DropdownOption(key=tipoevento[0], text=tipoevento[1]))
-ddtipoevento.value = ddtipoevento.options[0].key
-
+#### EVENTO
 ddevento = ft.Dropdown(
     value=0,
     options=[]
@@ -232,6 +206,24 @@ for persona in personas:
     ddpersona.options.append(ft.DropdownOption(key=persona[0], text=persona[1]))
 ddpersona.value = ddpersona.options[0].key
 
+#### GRADOS
+ddgrado = ft.Dropdown(
+    value=1,
+    options=[],
+)
+ddgradoTodos = ft.Dropdown(
+    label="Grados",
+    value=0,
+    options=[ft.DropdownOption(key=0, text='Todos')],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_grado ORDER BY nombre'
+cursor.execute(q1)
+grados = cursor.fetchall()
+for grado in grados:
+    ddgrado.options.append(ft.DropdownOption(key=grado[0], text=grado[1]))
+    ddgradoTodos.options.append(ft.DropdownOption(key=grado[0], text=grado[1]))
+
+#### LIBROS COLORES
 ddcolores = ft.Dropdown(
     value = 0,
     options=[ft.DropdownOption(key=0, text='Todos')]
@@ -242,3 +234,26 @@ colores = cursor.fetchall()
 for color in colores:
     ddcolores.options.append(ft.DropdownOption(key=color[0], text=color[1]))
 ddcolores.value = ddcolores.options[0].key
+
+#### TIPOEVENTO
+ddtipoevento = ft.Dropdown(
+    value=0,
+    options=[]
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipoevento ORDER BY nombre'
+cursor.execute(q1)
+tipoeventos = cursor.fetchall()
+for tipoevento in tipoeventos:
+    ddtipoevento.options.append(ft.DropdownOption(key=tipoevento[0], text=tipoevento[1]))
+ddtipoevento.value = ddtipoevento.options[0].key
+
+#### TIPOEXTRA
+ddtipoextra = ft.Dropdown(
+    options=[],
+)
+q1 = f'SELECT id, nombre FROM bosquetaoista_tipoextra ORDER BY nombre'
+cursor.execute(q1)
+tipoextras = cursor.fetchall()
+for tipoextra in tipoextras:
+    ddtipoextra.options.append(ft.DropdownOption(key=tipoextra[0], text=tipoextra[1]))
+ddtipoextra.value = ddtipoextra.options[0].key
