@@ -6,7 +6,7 @@ import datetime
 import mysql.connector
 import os
 
-os.environ["FLET_SECRET_KEY"] = "flet-hunglin"
+os.environ["FLET_SECRET_KEY"] = os.urandom(12).hex()
 
 #### database local
 mydb = mysql.connector.connect(

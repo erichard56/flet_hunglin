@@ -32,16 +32,19 @@ def fnc_ingresar(e: ft.ControlEvent) -> None:
         if (qpersona[2] == clave2):
             settings.log_id.value = qpersona[0]
             settings.log_privs = qpersona[3]
-            nid = random.randint(1, 110)
-            q1 = f'SELECT frase, detalle FROM bosquetaoista_frase WHERE id = {settings.log_id.value}'
+            q1 = f'SELECT COUNT(*) FROM bosquetaoista_frase'
+            settings.cursor.execute(q1)
+            cant = settings.cursor.fetchone()
+            nid = random.randint(1, int(cant[0]))
+            q1 = f'SELECT frase, detalle FROM bosquetaoista_frase WHERE id = {nid}'
             settings.cursor.execute(q1)
             frase = settings.cursor.fetchone()
             settings.contenido.content = ft.Column([
                 ft.Divider(),
                 ft.Image(src='bosquetaoista/EscuelaTaoistaHungLin.jpg'),
                 ft.Divider(),
-                ft.Text(frase[0], size=18, text_align=ft.TextAlign.CENTER),
-                ft.Text(frase[1], size=14, text_align=ft.TextAlign.CENTER),
+                ft.Text(frase[0], size=20, text_align=ft.TextAlign.CENTER),
+                ft.Text(frase[1], size=16, text_align=ft.TextAlign.CENTER),
                 ft.Divider(),
             ])
         else:
